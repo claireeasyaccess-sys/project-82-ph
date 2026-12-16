@@ -1,10 +1,11 @@
 {
   "expo": {
-    "name": "project-82-ph",
+    "name": "Project 82 PH",
     "slug": "project-82-ph",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "project82ph",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
@@ -20,6 +21,20 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Project 82 PH to access your photos so you can add them to a province.",
+          "cameraPermission": "Allow Project 82 PH to access your camera so you can take photos for a province."
+        }
+      ],
+      "expo-media-library"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
