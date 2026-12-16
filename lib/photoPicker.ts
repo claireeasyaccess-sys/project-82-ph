@@ -22,8 +22,6 @@ export async function pickFromLibrary(): Promise<string | null> {
 
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
-    aspect: [4, 3],
     quality: 0.9,
   });
 
@@ -39,8 +37,6 @@ export async function takePhoto(): Promise<string | null> {
   }
 
   const result = await ImagePicker.launchCameraAsync({
-    allowsEditing: true,
-    aspect: [4, 3],
     quality: 0.9,
   });
 

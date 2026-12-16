@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Directory, File, Paths } from 'expo-file-system';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-const STORAGE_KEY = 'project-82-ph:province-data:v1';
+import { deletePhotoFile, savePhotoForProvince } from './photoStorage';
+
+const STORAGE_KEY = 'project-82-ph:province-data:v2';
 
 export type ProvinceEntry = {
   visited: boolean;
@@ -24,14 +25,6 @@ type ProvinceDataContextValue = {
 
 const ProvinceDataContext = createContext<ProvinceDataContextValue | null>(null);
 
-const photosDir = new Directory(Paths.document, 'province-photos');
-
-function ensurePhotosDir() {
-  if (!photosDir.exists) {
-    photosDir.create({ idempotent: true, intermediates: true });
-  }
-}
-
 function emptyEntry(): ProvinceEntry {
   return { visited: false, photos: [] };
 }
@@ -43,7 +36,6 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     (async () => {
       try {
-        ensurePhotosDir();
         const raw = await AsyncStorage.getItem(STORAGE_KEY);
         if (raw) {
           setData(JSON.parse(raw));
@@ -71,30 +63,19 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
     };
 
     const addPhoto = async (id: string, sourceUri: string) => {
-      ensurePhotosDir();
-      const extMatch = sourceUri.match(/\.(\w+)$/);
-      const ext = extMatch ? extMatch[1] : 'jpg';
-      const filename = `${id}-${Date.now()}.${ext}`;
-      const dest = new File(photosDir, filename);
-      const src = new File(sourceUri);
-      await src.copy(dest);
+      const savedUri = await savePhotoForProvince(id, sourceUri);
 
       setData((prev) => {
         const entry = prev[id] ?? emptyEntry();
         return {
           ...prev,
-          [id]: { visited: true, photos: [...entry.photos, dest.uri] },
+          [id]: { visited: true, photos: [...entry.photos, savedUri] },
         };
       });
     };
 
     const removePhoto = async (id: string, uri: string) => {
-      try {
-        const file = new File(uri);
-        if (file.exists) file.delete();
-      } catch {
-        // ignore: file may already be gone
-      }
+      await deletePhotoFile(uri);
       setData((prev) => {
         const entry = prev[id];
         if (!entry) return prev;
