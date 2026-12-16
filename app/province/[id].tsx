@@ -39,7 +39,8 @@ export default function ProvinceScreen() {
       const uri = await fn();
       if (uri) await addPhoto(province!.id, uri);
     } catch (e) {
-      Alert.alert('Something went wrong', 'Could not add that photo. Please try again.');
+      const detail = e instanceof Error ? e.message : String(e);
+      Alert.alert('Something went wrong', detail);
     } finally {
       setBusy(false);
     }
