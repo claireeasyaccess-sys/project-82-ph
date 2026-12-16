@@ -16,7 +16,8 @@ import { useProvinceData } from '../lib/ProvinceDataContext';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
-const GRID_GAP = 10;
+const GRID_GAP = 18;
+const HERO_ASPECT_RATIO = 1774 / 887;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) / COLUMNS;
 
@@ -38,6 +39,8 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
+      <Image source={require('../assets/hero-banner.png')} style={styles.hero} resizeMode="cover" />
+
       <View style={styles.welcomeBlock}>
         <Text style={styles.welcomeTitle}>Welcome, Explorer! 🇵🇭</Text>
         <Text style={styles.welcomeDescription}>
@@ -134,6 +137,7 @@ const ACCENT = '#22c55e';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
+  hero: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
   welcomeBlock: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
   welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 6 },
   welcomeDescription: { fontSize: 13, lineHeight: 18, color: '#9a9a9a' },
