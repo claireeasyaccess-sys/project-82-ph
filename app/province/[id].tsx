@@ -25,7 +25,7 @@ export default function ProvinceScreen() {
   if (!province) {
     return (
       <View style={styles.center}>
-        <Text>Province not found.</Text>
+        <Text style={{ color: '#fff' }}>Province not found.</Text>
       </View>
     );
   }
@@ -88,7 +88,7 @@ export default function ProvinceScreen() {
         </TouchableOpacity>
       </View>
 
-      {busy && <ActivityIndicator style={{ marginTop: 12 }} color="#0f6e4f" />}
+      {busy && <ActivityIndicator style={{ marginTop: 12 }} color={ACCENT} />}
 
       <FlatList
         data={photos}
@@ -109,32 +109,33 @@ export default function ProvinceScreen() {
 }
 
 const CELL_SIZE = '31%';
+const ACCENT = '#22c55e';
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  container: { flex: 1, backgroundColor: '#000' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' },
   header: { padding: 16 },
-  region: { fontSize: 13, color: '#888', fontWeight: '600', textTransform: 'uppercase' },
-  name: { fontSize: 26, fontWeight: '800', color: '#1a1a1a', marginTop: 2, marginBottom: 12 },
+  region: { fontSize: 13, color: '#777', fontWeight: '600', textTransform: 'uppercase' },
+  name: { fontSize: 26, fontWeight: '800', color: '#fff', marginTop: 2, marginBottom: 12 },
   visitedButton: {
     alignSelf: 'flex-start',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#f1f3f2',
+    backgroundColor: '#1c1c1e',
   },
-  visitedButtonActive: { backgroundColor: '#0f6e4f' },
-  visitedButtonText: { fontSize: 14, fontWeight: '700', color: '#444' },
-  visitedButtonTextActive: { color: '#fff' },
+  visitedButtonActive: { backgroundColor: ACCENT },
+  visitedButtonText: { fontSize: 14, fontWeight: '700', color: '#ddd' },
+  visitedButtonTextActive: { color: '#000' },
   actionsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10 },
   actionButton: {
     flex: 1,
-    backgroundColor: '#f1f3f2',
+    backgroundColor: '#1c1c1e',
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
   },
-  actionButtonText: { fontSize: 14, fontWeight: '600', color: '#1a1a1a' },
+  actionButtonText: { fontSize: 14, fontWeight: '600', color: '#fff' },
   grid: { padding: 16, gap: 8 },
   photoCell: {
     width: CELL_SIZE,
@@ -143,8 +144,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: '#eef3f0',
+    backgroundColor: '#1c1c1e',
   },
   photo: { width: '100%', height: '100%' },
-  emptyText: { textAlign: 'center', color: '#888', marginTop: 24, fontSize: 14 },
+  emptyText: { textAlign: 'center', color: '#777', marginTop: 24, fontSize: 14 },
 });

@@ -10,12 +10,14 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ProvinceDataProvider>
-          <StatusBar style="dark" />
+          <StatusBar style="light" />
           <Stack
             screenOptions={{
-              headerStyle: { backgroundColor: '#0f6e4f' },
+              headerStyle: { backgroundColor: '#000' },
               headerTintColor: '#fff',
               headerTitleStyle: { fontWeight: '700' },
+              headerShadowVisible: false,
+              contentStyle: { backgroundColor: '#000' },
             }}
           >
             <Stack.Screen name="index" options={{ title: 'Project 82 PH' }} />

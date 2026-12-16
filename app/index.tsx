@@ -1,9 +1,24 @@
 import { Link } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Image, SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  Image,
+  SectionList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 import { getRegions, Province, TOTAL_PROVINCES } from '../data/provinces';
 import { useProvinceData } from '../lib/ProvinceDataContext';
+
+const COLUMNS = 4;
+const GRID_PADDING = 16;
+const GRID_GAP = 10;
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) / COLUMNS;
 
 export default function HomeScreen() {
   const { visitedCount, loaded } = useProvinceData();
@@ -14,15 +29,23 @@ export default function HomeScreen() {
     return getRegions()
       .map((region) => ({
         title: region.name,
-        data: q ? region.provinces.filter((p) => p.name.toLowerCase().includes(q)) : region.provinces,
+        data: [q ? region.provinces.filter((p) => p.name.toLowerCase().includes(q)) : region.provinces],
       }))
-      .filter((section) => section.data.length > 0);
+      .filter((section) => section.data[0].length > 0);
   }, [query]);
 
   const progress = TOTAL_PROVINCES > 0 ? visitedCount / TOTAL_PROVINCES : 0;
 
   return (
     <View style={styles.container}>
+      <View style={styles.welcomeBlock}>
+        <Text style={styles.welcomeTitle}>Welcome, Explorer! 🇵🇭</Text>
+        <Text style={styles.welcomeDescription}>
+          Track your journey across all 82 provinces of the Philippines. Mark the ones you've
+          visited and save your favorite photos from each trip.
+        </Text>
+      </View>
+
       <View style={styles.progressBlock}>
         <Text style={styles.progressText}>
           {visitedCount} / {TOTAL_PROVINCES} provinces visited
@@ -35,7 +58,7 @@ export default function HomeScreen() {
       <TextInput
         style={styles.search}
         placeholder="Search a province..."
-        placeholderTextColor="#888"
+        placeholderTextColor="#777"
         value={query}
         onChangeText={setQuery}
         autoCorrect={false}
@@ -44,13 +67,13 @@ export default function HomeScreen() {
       {loaded && (
         <SectionList
           sections={sections}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(_, index) => `row-${index}`}
           renderSectionHeader={({ section }) => (
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{section.title}</Text>
             </View>
           )}
-          renderItem={({ item }) => <ProvinceRow province={item} />}
+          renderItem={({ item }) => <ProvinceGrid provinces={item} />}
           contentContainerStyle={{ paddingBottom: 24 }}
           stickySectionHeadersEnabled={false}
         />
@@ -59,7 +82,21 @@ export default function HomeScreen() {
   );
 }
 
-function ProvinceRow({ province }: { province: Province }) {
+function ProvinceGrid({ provinces }: { provinces: Province[] }) {
+  return (
+    <View style={styles.grid}>
+      {provinces.map((province, index) => (
+        <ProvinceCard
+          key={province.id}
+          province={province}
+          spaced={index % COLUMNS !== COLUMNS - 1}
+        />
+      ))}
+    </View>
+  );
+}
+
+function ProvinceCard({ province, spaced }: { province: Province; spaced: boolean }) {
   const { isVisited, getPhotos } = useProvinceData();
   const visited = isVisited(province.id);
   const photos = getPhotos(province.id);
@@ -67,52 +104,81 @@ function ProvinceRow({ province }: { province: Province }) {
 
   return (
     <Link href={{ pathname: '/province/[id]', params: { id: province.id } }} asChild>
-      <TouchableOpacity style={styles.row} activeOpacity={0.7}>
-        {thumbnail ? (
-          <Image source={{ uri: thumbnail }} style={styles.thumb} />
-        ) : (
-          <View style={[styles.thumb, styles.thumbPlaceholder]}>
-            <Text style={styles.thumbPlaceholderText}>📍</Text>
-          </View>
-        )}
-        <Text style={styles.rowText}>{province.name}</Text>
-        {visited && <Text style={styles.check}>✓</Text>}
+      <TouchableOpacity
+        style={[styles.card, spaced && { marginRight: GRID_GAP }]}
+        activeOpacity={0.7}
+      >
+        <View style={styles.cardImageWrap}>
+          {thumbnail ? (
+            <Image source={{ uri: thumbnail }} style={styles.cardImage} />
+          ) : (
+            <View style={[styles.cardImage, styles.cardPlaceholder]}>
+              <Text style={styles.cardPlaceholderText}>📍</Text>
+            </View>
+          )}
+          {visited && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>✓</Text>
+            </View>
+          )}
+        </View>
+        <Text style={styles.cardName} numberOfLines={2}>
+          {province.name}
+        </Text>
       </TouchableOpacity>
     </Link>
   );
 }
 
+const ACCENT = '#22c55e';
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  progressBlock: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  progressText: { fontSize: 14, fontWeight: '600', color: '#0f6e4f', marginBottom: 6 },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: '#e3ede8', overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: '#0f6e4f', borderRadius: 4 },
+  container: { flex: 1, backgroundColor: '#000' },
+  welcomeBlock: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+  welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 6 },
+  welcomeDescription: { fontSize: 13, lineHeight: 18, color: '#9a9a9a' },
+  progressBlock: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
+  progressText: { fontSize: 14, fontWeight: '600', color: ACCENT, marginBottom: 6 },
+  progressTrack: { height: 8, borderRadius: 4, backgroundColor: '#1c1c1e', overflow: 'hidden' },
+  progressFill: { height: 8, backgroundColor: ACCENT, borderRadius: 4 },
   search: {
     marginHorizontal: 16,
     marginBottom: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: '#f1f3f2',
+    backgroundColor: '#1c1c1e',
+    color: '#fff',
     fontSize: 15,
   },
   sectionHeader: {
-    backgroundColor: '#fff',
+    backgroundColor: '#000',
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 6,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#888', textTransform: 'uppercase' },
-  row: {
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#777', textTransform: 'uppercase' },
+  grid: {
     flexDirection: 'row',
-    alignItems: 'center',
+    flexWrap: 'wrap',
     paddingHorizontal: 16,
-    paddingVertical: 10,
   },
-  thumb: { width: 40, height: 40, borderRadius: 8, marginRight: 12 },
-  thumbPlaceholder: { backgroundColor: '#eef3f0', alignItems: 'center', justifyContent: 'center' },
-  thumbPlaceholderText: { fontSize: 18 },
-  rowText: { flex: 1, fontSize: 16, color: '#1a1a1a' },
-  check: { fontSize: 16, color: '#0f6e4f', fontWeight: '700', marginLeft: 8 },
+  card: { width: CARD_WIDTH, marginBottom: GRID_GAP },
+  cardImageWrap: { position: 'relative' },
+  cardImage: { width: CARD_WIDTH, height: CARD_WIDTH, borderRadius: 10, backgroundColor: '#1c1c1e' },
+  cardPlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  cardPlaceholderText: { fontSize: 20 },
+  badge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: ACCENT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { color: '#000', fontSize: 11, fontWeight: '800' },
+  cardName: { marginTop: 4, fontSize: 11, color: '#ddd', textAlign: 'center' },
 });
