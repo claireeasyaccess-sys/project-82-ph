@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import * as Updates from 'expo-updates';
 import { useMemo, useState } from 'react';
 import {
   Dimensions,
@@ -24,6 +25,7 @@ const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) 
 export default function HomeScreen() {
   const { visitedCount, loaded } = useProvinceData();
   const [query, setQuery] = useState('');
+  const [heroFailed, setHeroFailed] = useState(false);
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,7 +41,18 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <Image source={require('../assets/hero-banner.png')} style={styles.hero} resizeMode="cover" />
+      {heroFailed ? (
+        <View style={[styles.hero, styles.heroFallback]}>
+          <Text style={styles.heroFallbackText}>Banner image failed to load</Text>
+        </View>
+      ) : (
+        <Image
+          source={require('../assets/hero-banner.png')}
+          style={styles.hero}
+          resizeMode="cover"
+          onError={() => setHeroFailed(true)}
+        />
+      )}
 
       <View style={styles.welcomeBlock}>
         <Text style={styles.welcomeTitle}>Welcome, Explorer! 🇵🇭</Text>
@@ -81,6 +94,12 @@ export default function HomeScreen() {
           stickySectionHeadersEnabled={false}
         />
       )}
+
+      <Text style={styles.versionText}>
+        {Updates.isEmbeddedLaunch
+          ? 'build: embedded (no OTA update)'
+          : `update: ${Updates.updateId ?? 'unknown'} · ${Updates.createdAt?.toLocaleString() ?? ''}`}
+      </Text>
     </View>
   );
 }
@@ -138,6 +157,9 @@ const ACCENT = '#22c55e';
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
   hero: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
+  heroFallback: { backgroundColor: '#1c1c1e', alignItems: 'center', justifyContent: 'center' },
+  heroFallbackText: { color: '#777', fontSize: 12 },
+  versionText: { textAlign: 'center', color: '#444', fontSize: 10, paddingVertical: 6 },
   welcomeBlock: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
   welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 6 },
   welcomeDescription: { fontSize: 13, lineHeight: 18, color: '#9a9a9a' },
