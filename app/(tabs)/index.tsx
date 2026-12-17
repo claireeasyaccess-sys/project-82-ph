@@ -22,8 +22,9 @@ const GRID_PADDING = 16;
 const COLUMN_GAP = 28;
 const ROW_GAP = 36;
 const HERO_ASPECT_RATIO = 1774 / 887;
+const HERO_MAX_HEIGHT = 260;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const HERO_HEIGHT = SCREEN_WIDTH / HERO_ASPECT_RATIO;
+const HERO_HEIGHT = Math.min(SCREEN_WIDTH / HERO_ASPECT_RATIO, HERO_MAX_HEIGHT);
 const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - COLUMN_GAP * (COLUMNS - 1)) / COLUMNS;
 
 export default function HomeScreen() {
@@ -89,6 +90,7 @@ export default function HomeScreen() {
 
       {loaded && (
         <SectionList
+          style={styles.sectionList}
           sections={sections}
           keyExtractor={(_, index) => `row-${index}`}
           renderSectionHeader={({ section }) => (
@@ -169,6 +171,7 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
 function createStyles(COLORS: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: COLORS.bg },
+    sectionList: { flex: 1 },
     hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
     heroFallback: { backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
     heroFallbackText: { color: COLORS.textSecondary, fontSize: 12 },

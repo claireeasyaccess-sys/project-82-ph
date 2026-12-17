@@ -40,6 +40,7 @@ export default function SpotsScreen() {
       />
 
       <SectionList
+        style={styles.sectionList}
         sections={sections}
         keyExtractor={(item) => item.id}
         renderSectionHeader={({ section }) => (
@@ -84,6 +85,7 @@ function ProvinceSpots({ province }: { province: Province }) {
 function createStyles(COLORS: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: COLORS.bg },
+    sectionList: { flex: 1 },
     header: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 4 },
     title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
     subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },

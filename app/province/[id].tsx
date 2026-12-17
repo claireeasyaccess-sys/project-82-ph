@@ -139,6 +139,7 @@ export default function ProvinceScreen() {
       {busy && <ActivityIndicator style={{ marginTop: 12 }} color={colors.primary} />}
 
       <FlatList
+        style={styles.listContainer}
         data={photos}
         keyExtractor={(item) => item.uri}
         contentContainerStyle={styles.list}
@@ -226,6 +227,7 @@ function createStyles(COLORS: ThemeColors) {
       alignItems: 'center',
     },
     actionButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+    listContainer: { flex: 1 },
     list: { padding: 16, gap: 16 },
     photoCard: {
       alignItems: 'center',
