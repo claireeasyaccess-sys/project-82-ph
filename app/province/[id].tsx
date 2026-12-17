@@ -12,6 +12,7 @@ import {
   View,
 } from 'react-native';
 
+import { ATTRACTIONS } from '../../data/attractions';
 import { getProvinceById } from '../../data/provinces';
 import { ProvincePhoto, useProvinceData } from '../../lib/ProvinceDataContext';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
@@ -42,6 +43,7 @@ export default function ProvinceScreen() {
 
   const visited = isVisited(province.id);
   const photos = getPhotos(province.id);
+  const spots = ATTRACTIONS[province.id] ?? [];
 
   async function handleAdd(fn: () => Promise<string | null>) {
     setBusy(true);
@@ -116,6 +118,21 @@ export default function ProvinceScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+
+      {spots.length > 0 && (
+        <View style={styles.spotsBlock}>
+          <Text style={styles.spotsTitle}>Worth visiting</Text>
+          {spots.map((spot) => (
+            <View key={spot.name} style={styles.spotRow}>
+              <Text style={styles.spotBullet}>📍</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.spotName}>{spot.name}</Text>
+                <Text style={styles.spotNote}>{spot.note}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
 
       <View style={styles.actionsRow}>
         <TouchableOpacity
@@ -208,6 +225,26 @@ const styles = StyleSheet.create({
   visitedButtonActive: { backgroundColor: ACCENT },
   visitedButtonText: { fontSize: 14, fontWeight: '700', color: '#ddd' },
   visitedButtonTextActive: { color: '#000' },
+  spotsBlock: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: '#1c1c1e',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  spotsTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#777',
+    textTransform: 'uppercase',
+    marginBottom: 8,
+  },
+  spotRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 6 },
+  spotBullet: { fontSize: 13, marginRight: 6 },
+  spotName: { fontSize: 14, fontWeight: '600', color: ACCENT },
+  spotNote: { fontSize: 12, color: '#9a9a9a', marginTop: 1 },
   actionsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10 },
   actionButton: {
     flex: 1,

@@ -32,6 +32,14 @@ export default function TabsLayout() {
           tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🗺️</Text>,
         }}
       />
+      <Tabs.Screen
+        name="spots"
+        options={{
+          title: 'Must-Visit Spots',
+          tabBarLabel: 'Spots',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>📍</Text>,
+        }}
+      />
     </Tabs>
   );
 }
