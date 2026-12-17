@@ -29,6 +29,15 @@ export async function saveProfilePhoto(sourceUri: string): Promise<string> {
   return destUri;
 }
 
+export async function saveCoverPhoto(sourceUri: string): Promise<string> {
+  await ensureDir(PROFILE_DIR);
+  const extMatch = sourceUri.match(/\.(\w+)$/);
+  const ext = extMatch ? extMatch[1] : 'jpg';
+  const destUri = `${PROFILE_DIR}cover-${Date.now()}.${ext}`;
+  await FileSystem.copyAsync({ from: sourceUri, to: destUri });
+  return destUri;
+}
+
 export async function deletePhotoFile(uri: string): Promise<void> {
   try {
     const info = await FileSystem.getInfoAsync(uri);

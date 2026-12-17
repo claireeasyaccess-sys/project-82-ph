@@ -31,8 +31,18 @@ function iconFor(platform: string) {
 }
 
 export default function ProfileScreen() {
-  const { profile, setName, setBio, setPhoto, removePhoto, addLink, updateLink, removeLink } =
-    useProfile();
+  const {
+    profile,
+    setName,
+    setBio,
+    setPhoto,
+    removePhoto,
+    setCoverPhoto,
+    removeCoverPhoto,
+    addLink,
+    updateLink,
+    removeLink,
+  } = useProfile();
 
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -77,6 +87,44 @@ export default function ProfileScreen() {
     Alert.alert('Profile Photo', undefined, options);
   }
 
+  function handleCoverPress() {
+    const options: Parameters<typeof Alert.alert>[2] = [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Take Photo',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const uri = await takePhoto();
+            if (uri) await setCoverPhoto(uri);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const uri = await pickFromLibrary();
+            if (uri) await setCoverPhoto(uri);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ];
+    if (profile.coverPhotoUri) {
+      options.push({
+        text: 'Remove Cover Photo',
+        style: 'destructive',
+        onPress: () => removeCoverPhoto(),
+      });
+    }
+    Alert.alert('Cover Photo', undefined, options);
+  }
+
   function resetForm() {
     setEditingId(null);
     setPlatform(PLATFORMS[0].label);
@@ -118,7 +166,23 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+      <TouchableOpacity
+        style={styles.coverWrap}
+        onPress={handleCoverPress}
+        disabled={busy}
+        activeOpacity={0.85}
+      >
+        {profile.coverPhotoUri ? (
+          <Image source={{ uri: profile.coverPhotoUri }} style={styles.cover} />
+        ) : (
+          <View style={[styles.cover, styles.coverPlaceholder]} />
+        )}
+        <View style={styles.coverBadge}>
+          <Text style={styles.coverBadgeText}>📷 Edit Cover</Text>
+        </View>
+      </TouchableOpacity>
+
       <View style={styles.avatarWrap}>
         <TouchableOpacity onPress={handleAvatarPress} disabled={busy} activeOpacity={0.8}>
           {profile.photoUri ? (
@@ -143,6 +207,7 @@ export default function ProfileScreen() {
         textAlign="center"
       />
 
+      <View style={styles.content}>
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>About Me</Text>
         <TextInput
@@ -215,19 +280,36 @@ export default function ProfileScreen() {
           </View>
         </View>
       </View>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
-  content: { padding: 20, paddingBottom: 40 },
-  avatarWrap: { alignItems: 'center', marginTop: 12, marginBottom: 16 },
+  scrollContent: { paddingBottom: 40 },
+  coverWrap: { width: '100%', height: 160, backgroundColor: '#1c1c1e' },
+  cover: { width: '100%', height: '100%' },
+  coverPlaceholder: { backgroundColor: '#1c1c1e' },
+  coverBadge: {
+    position: 'absolute',
+    right: 12,
+    bottom: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  coverBadgeText: { fontSize: 12, fontWeight: '600', color: '#fff' },
+  content: { paddingHorizontal: 20, paddingTop: 8 },
+  avatarWrap: { alignItems: 'center', marginTop: -50, marginBottom: 12 },
   avatar: {
     width: 120,
     height: 120,
     borderRadius: 60,
     backgroundColor: '#1c1c1e',
+    borderWidth: 4,
+    borderColor: '#000',
   },
   avatarPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   avatarPlaceholderText: { fontSize: 48 },
@@ -250,6 +332,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#fff',
     marginBottom: 24,
+    paddingHorizontal: 20,
   },
   section: { marginBottom: 28 },
   sectionTitle: {

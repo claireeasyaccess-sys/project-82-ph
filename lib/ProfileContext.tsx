@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
-import { deletePhotoFile, saveProfilePhoto } from './photoStorage';
+import { deletePhotoFile, saveCoverPhoto, saveProfilePhoto } from './photoStorage';
 
 const STORAGE_KEY = 'project-82-ph:profile:v1';
 
@@ -13,6 +13,7 @@ export type SocialLink = {
 
 export type ProfileData = {
   photoUri: string | null;
+  coverPhotoUri: string | null;
   name: string;
   bio: string;
   links: SocialLink[];
@@ -25,6 +26,8 @@ type ProfileContextValue = {
   setBio: (bio: string) => void;
   setPhoto: (sourceUri: string) => Promise<void>;
   removePhoto: () => Promise<void>;
+  setCoverPhoto: (sourceUri: string) => Promise<void>;
+  removeCoverPhoto: () => Promise<void>;
   addLink: (platform: string, url: string) => void;
   updateLink: (id: string, platform: string, url: string) => void;
   removeLink: (id: string) => void;
@@ -33,7 +36,7 @@ type ProfileContextValue = {
 const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 function emptyProfile(): ProfileData {
-  return { photoUri: null, name: '', bio: '', links: [] };
+  return { photoUri: null, coverPhotoUri: null, name: '', bio: '', links: [] };
 }
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -77,6 +80,21 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
+    const setCoverPhoto = async (sourceUri: string) => {
+      const savedUri = await saveCoverPhoto(sourceUri);
+      setProfile((prev) => {
+        if (prev.coverPhotoUri) deletePhotoFile(prev.coverPhotoUri).catch(() => {});
+        return { ...prev, coverPhotoUri: savedUri };
+      });
+    };
+
+    const removeCoverPhoto = async () => {
+      setProfile((prev) => {
+        if (prev.coverPhotoUri) deletePhotoFile(prev.coverPhotoUri).catch(() => {});
+        return { ...prev, coverPhotoUri: null };
+      });
+    };
+
     const addLink = (platform: string, url: string) => {
       const link: SocialLink = { id: `${Date.now()}`, platform, url };
       setProfile((prev) => ({ ...prev, links: [...prev.links, link] }));
@@ -93,7 +111,19 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       setProfile((prev) => ({ ...prev, links: prev.links.filter((l) => l.id !== id) }));
     };
 
-    return { loaded, profile, setName, setBio, setPhoto, removePhoto, addLink, updateLink, removeLink };
+    return {
+      loaded,
+      profile,
+      setName,
+      setBio,
+      setPhoto,
+      removePhoto,
+      setCoverPhoto,
+      removeCoverPhoto,
+      addLink,
+      updateLink,
+      removeLink,
+    };
   }, [profile, loaded]);
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
