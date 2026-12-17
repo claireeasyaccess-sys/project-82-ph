@@ -13,6 +13,8 @@ import {
 } from 'react-native';
 
 import { SocialLink, useProfile } from '../../lib/ProfileContext';
+import { useProvinceData } from '../../lib/ProvinceDataContext';
+import { exportBackup } from '../../lib/exportBackup';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
 import { useAppTheme } from '../../lib/ThemeContext';
 import { SHADOW, ThemeColors } from '../../lib/theme';
@@ -44,13 +46,29 @@ export default function ProfileScreen() {
     updateLink,
     removeLink,
   } = useProfile();
+  const { data } = useProvinceData();
   const { mode, colors, toggleMode } = useAppTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [platform, setPlatform] = useState(PLATFORMS[0].label);
   const [url, setUrl] = useState('');
+
+  async function handleExportBackup() {
+    setExporting(true);
+    try {
+      await exportBackup(data, profile);
+    } catch (err) {
+      Alert.alert(
+        'Export failed',
+        err instanceof Error ? err.message : 'Something went wrong while creating your backup.'
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function handleAvatarPress() {
     const options: Parameters<typeof Alert.alert>[2] = [
@@ -305,6 +323,20 @@ export default function ProfileScreen() {
               thumbColor="#fff"
             />
           </View>
+
+          <TouchableOpacity
+            style={[styles.exportButton, exporting && styles.exportButtonDisabled]}
+            onPress={handleExportBackup}
+            disabled={exporting}
+          >
+            <Text style={styles.exportButtonText}>
+              {exporting ? 'Preparing backup…' : '⬇️ Export Backup'}
+            </Text>
+          </TouchableOpacity>
+          <Text style={styles.settingHint}>
+            Saves all your province photos and profile info as a .zip file you can keep or send to
+            yourself.
+          </Text>
         </View>
       </View>
     </ScrollView>
@@ -458,5 +490,17 @@ function createStyles(COLORS: ThemeColors) {
     },
     settingLabel: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary },
     settingHint: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
+    exportButton: {
+      marginTop: 12,
+      backgroundColor: COLORS.card,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      paddingVertical: 14,
+      alignItems: 'center',
+      ...SHADOW,
+    },
+    exportButtonDisabled: { opacity: 0.6 },
+    exportButtonText: { fontSize: 15, fontWeight: '700', color: COLORS.primary },
   });
 }

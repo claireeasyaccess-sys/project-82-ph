@@ -40,7 +40,8 @@
           "cameraPermission": "Allow Project 82 PH to access your camera so you can take photos for a province."
         }
       ],
-      "expo-media-library"
+      "expo-media-library",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true
