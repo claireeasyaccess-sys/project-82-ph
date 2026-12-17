@@ -104,7 +104,7 @@ export default function MapScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Your Philippines</Text>
+        <Text style={styles.title}>How many provinces have you visited?</Text>
         <Text style={styles.subtitle}>Tap a province to open it. Pinch to zoom, drag to pan.</Text>
       </View>
 
