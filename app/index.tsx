@@ -20,6 +20,7 @@ const GRID_PADDING = 16;
 const GRID_GAP = 18;
 const HERO_ASPECT_RATIO = 1774 / 887;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const HERO_HEIGHT = SCREEN_WIDTH / HERO_ASPECT_RATIO;
 const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) / COLUMNS;
 
 export default function HomeScreen() {
@@ -157,7 +158,7 @@ const ACCENT = '#22c55e';
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
-  hero: { width: '100%', aspectRatio: HERO_ASPECT_RATIO },
+  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
   heroFallback: { backgroundColor: '#1c1c1e', alignItems: 'center', justifyContent: 'center' },
   heroFallbackText: { color: '#777', fontSize: 12 },
   versionText: { textAlign: 'center', color: '#444', fontSize: 10, paddingVertical: 6 },
