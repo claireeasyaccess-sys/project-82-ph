@@ -1,7 +1,8 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
 
 import { useAppTheme } from '../../lib/ThemeContext';
+import { TAB_BAR } from '../../lib/theme';
 
 export default function TabsLayout() {
   const { colors } = useAppTheme();
@@ -13,9 +14,12 @@ export default function TabsLayout() {
         headerTintColor: colors.textPrimary,
         headerTitleStyle: { fontWeight: '700' },
         headerShadowVisible: true,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: TAB_BAR.background,
+          borderTopColor: TAB_BAR.border,
+        },
+        tabBarActiveTintColor: TAB_BAR.active,
+        tabBarInactiveTintColor: TAB_BAR.inactive,
       }}
     >
       <Tabs.Screen
@@ -23,7 +27,9 @@ export default function TabsLayout() {
         options={{
           title: 'Project 82 PH',
           tabBarLabel: 'Home',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🏠</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={color as string} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -31,7 +37,9 @@ export default function TabsLayout() {
         options={{
           title: 'Map',
           tabBarLabel: 'Map',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🗺️</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'map' : 'map-outline'} size={22} color={color as string} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -39,7 +47,9 @@ export default function TabsLayout() {
         options={{
           title: 'Must-Visit Spots',
           tabBarLabel: 'Spots',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>📍</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'location' : 'location-outline'} size={22} color={color as string} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -47,7 +57,13 @@ export default function TabsLayout() {
         options={{
           title: 'My Profile',
           tabBarLabel: 'Profile',
-          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>👤</Text>,
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? 'person-circle' : 'person-circle-outline'}
+              size={22}
+              color={color as string}
+            />
+          ),
         }}
       />
     </Tabs>

@@ -32,6 +32,15 @@ export const DARK_COLORS = {
 
 export type ThemeColors = typeof LIGHT_COLORS;
 
+// Fixed tab bar styling that stays the same in both light and dark mode,
+// so the bottom navigation never clashes with either theme.
+export const TAB_BAR = {
+  background: '#161618',
+  active: '#FF7A3D',
+  inactive: '#8E8E93',
+  border: 'rgba(255,255,255,0.08)',
+};
+
 export const REGION_COLORS = [
   '#FF5B00',
   '#00BFA6',
