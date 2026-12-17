@@ -25,6 +25,10 @@ export default function RootLayout() {
               name="province/[id]"
               options={{ title: '', headerBackTitle: 'Back' }}
             />
+            <Stack.Screen
+              name="spots/[id]"
+              options={{ title: '', headerBackTitle: 'Back' }}
+            />
           </Stack>
         </ProvinceDataProvider>
       </SafeAreaProvider>

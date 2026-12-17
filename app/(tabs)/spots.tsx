@@ -59,7 +59,7 @@ function ProvinceSpots({ province }: { province: Province }) {
     <TouchableOpacity
       style={styles.card}
       activeOpacity={0.7}
-      onPress={() => router.push({ pathname: '/province/[id]', params: { id: province.id } })}
+      onPress={() => router.push({ pathname: '/spots/[id]', params: { id: province.id } })}
     >
       <Text style={styles.provinceName}>{province.name}</Text>
       {spots.map((spot) => (
