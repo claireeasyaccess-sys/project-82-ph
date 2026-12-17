@@ -25,6 +25,7 @@ type ProvinceDataContextValue = {
   toggleVisited: (id: string) => void;
   addPhoto: (id: string, sourceUri: string) => Promise<void>;
   removePhoto: (id: string, uri: string) => Promise<void>;
+  replacePhoto: (id: string, oldUri: string, sourceUri: string) => Promise<void>;
   setPhotoCaption: (id: string, uri: string, caption: string) => void;
   visitedCount: number;
 };
@@ -89,6 +90,22 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
       });
     };
 
+    const replacePhoto = async (id: string, oldUri: string, sourceUri: string) => {
+      const savedUri = await savePhotoForProvince(id, sourceUri);
+      await deletePhotoFile(oldUri);
+      setData((prev) => {
+        const entry = prev[id];
+        if (!entry) return prev;
+        return {
+          ...prev,
+          [id]: {
+            ...entry,
+            photos: entry.photos.map((p) => (p.uri === oldUri ? { ...p, uri: savedUri } : p)),
+          },
+        };
+      });
+    };
+
     const setPhotoCaption = (id: string, uri: string, caption: string) => {
       setData((prev) => {
         const entry = prev[id];
@@ -113,6 +130,7 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
       toggleVisited,
       addPhoto,
       removePhoto,
+      replacePhoto,
       setPhotoCaption,
       visitedCount,
     };

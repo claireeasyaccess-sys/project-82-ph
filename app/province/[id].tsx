@@ -5,7 +5,6 @@ import {
   Alert,
   FlatList,
   Image,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -22,8 +21,15 @@ const ACCENT = '#22c55e';
 export default function ProvinceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const province = getProvinceById(id);
-  const { isVisited, getPhotos, toggleVisited, addPhoto, removePhoto, setPhotoCaption } =
-    useProvinceData();
+  const {
+    isVisited,
+    getPhotos,
+    toggleVisited,
+    addPhoto,
+    removePhoto,
+    replacePhoto,
+    setPhotoCaption,
+  } = useProvinceData();
   const [busy, setBusy] = useState(false);
 
   if (!province) {
@@ -54,6 +60,42 @@ export default function ProvinceScreen() {
     Alert.alert('Remove photo', 'Remove this photo from this province?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: () => removePhoto(province!.id, uri) },
+    ]);
+  }
+
+  function handleReplace(uri: string) {
+    Alert.alert('Replace photo', 'Choose a new photo for this entry', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Take Photo',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const newUri = await takePhoto();
+            if (newUri) await replacePhoto(province!.id, uri, newUri);
+          } catch (e) {
+            const detail = e instanceof Error ? e.message : String(e);
+            Alert.alert('Something went wrong', detail);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const newUri = await pickFromLibrary();
+            if (newUri) await replacePhoto(province!.id, uri, newUri);
+          } catch (e) {
+            const detail = e instanceof Error ? e.message : String(e);
+            Alert.alert('Something went wrong', detail);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
     ]);
   }
 
@@ -104,6 +146,7 @@ export default function ProvinceScreen() {
           <PhotoCard
             photo={item}
             onRemove={() => handleRemove(item.uri)}
+            onReplace={() => handleReplace(item.uri)}
             onCaptionChange={(caption) => setPhotoCaption(province!.id, item.uri, caption)}
           />
         )}
@@ -115,19 +158,19 @@ export default function ProvinceScreen() {
 function PhotoCard({
   photo,
   onRemove,
+  onReplace,
   onCaptionChange,
 }: {
   photo: ProvincePhoto;
   onRemove: () => void;
+  onReplace: () => void;
   onCaptionChange: (caption: string) => void;
 }) {
   const [draft, setDraft] = useState(photo.caption);
 
   return (
     <View style={styles.photoCard}>
-      <Pressable onLongPress={onRemove}>
-        <Image source={{ uri: photo.uri }} style={styles.photo} />
-      </Pressable>
+      <Image source={{ uri: photo.uri }} style={styles.photo} />
       <TextInput
         style={styles.captionInput}
         placeholder="Add a description..."
@@ -137,6 +180,14 @@ function PhotoCard({
         onBlur={() => onCaptionChange(draft)}
         multiline
       />
+      <View style={styles.photoActionsRow}>
+        <TouchableOpacity style={styles.photoActionButton} onPress={onReplace}>
+          <Text style={styles.photoActionText}>🔄 Replace</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.photoActionButton} onPress={onRemove}>
+          <Text style={[styles.photoActionText, styles.photoActionDelete]}>🗑️ Delete</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -193,5 +244,18 @@ const styles = StyleSheet.create({
     marginTop: 10,
     minHeight: 48,
   },
+  photoActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 12,
+  },
+  photoActionButton: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: '#2c2c2e',
+  },
+  photoActionText: { fontSize: 13, fontWeight: '600', color: '#ddd' },
+  photoActionDelete: { color: '#ff6b6b' },
   emptyText: { textAlign: 'center', color: '#777', marginTop: 24, fontSize: 14 },
 });
