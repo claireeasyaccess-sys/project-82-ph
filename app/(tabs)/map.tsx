@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { PROVINCES } from '../../data/provinces';
 import { MAP_VIEWBOX, METRO_MANILA_PATH, PROVINCE_PATHS } from '../../data/provinceMap';
 import { useProvinceData } from '../../lib/ProvinceDataContext';
+import { COLORS, SHADOW } from '../../lib/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const MAP_WIDTH = SCREEN_WIDTH - 32;
@@ -127,16 +128,16 @@ export default function MapScreen() {
           >
             <Defs>
               <LinearGradient id="visitedGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#4ade80" />
-                <Stop offset="1" stopColor="#15803d" />
+                <Stop offset="0" stopColor="#2DE0C2" />
+                <Stop offset="1" stopColor="#00A98D" />
               </LinearGradient>
               <LinearGradient id="unvisitedGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#3a3a3c" />
-                <Stop offset="1" stopColor="#1c1c1e" />
+                <Stop offset="0" stopColor="#E4E4EA" />
+                <Stop offset="1" stopColor="#C9C9D2" />
               </LinearGradient>
             </Defs>
 
-            <Path d={METRO_MANILA_PATH} fill="#444" stroke="#000" strokeWidth={0.5} />
+            <Path d={METRO_MANILA_PATH} fill="#D8D8DE" stroke="#fff" strokeWidth={0.5} />
 
             {PROVINCES.map((province) => {
               const d = PROVINCE_PATHS[province.id];
@@ -147,7 +148,7 @@ export default function MapScreen() {
                   key={province.id}
                   d={d}
                   fill={visited ? 'url(#visitedGrad)' : 'url(#unvisitedGrad)'}
-                  stroke="#000"
+                  stroke="#fff"
                   strokeWidth={0.6}
                   onPress={() =>
                     router.push({ pathname: '/province/[id]', params: { id: province.id } })
@@ -161,11 +162,11 @@ export default function MapScreen() {
 
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: '#22c55e' }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: COLORS.success }]} />
           <Text style={styles.legendText}>Visited</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: '#2c2c2e' }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: '#C9C9D2' }]} />
           <Text style={styles.legendText}>Not yet</Text>
         </View>
       </View>
@@ -174,21 +175,22 @@ export default function MapScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
   header: { padding: 16, paddingBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800', color: '#fff' },
-  subtitle: { fontSize: 13, color: '#9a9a9a', marginTop: 4 },
+  title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
+  subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
   mapWrap: {
     flex: 1,
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: COLORS.card,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: COLORS.border,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    ...SHADOW,
   },
   mapInner: {
     width: MAP_WIDTH,
@@ -199,5 +201,5 @@ const styles = StyleSheet.create({
   legendRow: { flexDirection: 'row', gap: 20, justifyContent: 'center', paddingBottom: 24 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   legendSwatch: { width: 14, height: 14, borderRadius: 4 },
-  legendText: { color: '#ddd', fontSize: 13 },
+  legendText: { color: COLORS.textSecondary, fontSize: 13 },
 });

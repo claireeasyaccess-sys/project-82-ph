@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ProfileProvider } from '../lib/ProfileContext';
 import { ProvinceDataProvider } from '../lib/ProvinceDataContext';
+import { COLORS } from '../lib/theme';
 
 export default function RootLayout() {
   return (
@@ -12,14 +13,14 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ProvinceDataProvider>
           <ProfileProvider>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <Stack
               screenOptions={{
-                headerStyle: { backgroundColor: '#000' },
-                headerTintColor: '#fff',
+                headerStyle: { backgroundColor: COLORS.card },
+                headerTintColor: COLORS.textPrimary,
                 headerTitleStyle: { fontWeight: '700' },
-                headerShadowVisible: false,
-                contentStyle: { backgroundColor: '#000' },
+                headerShadowVisible: true,
+                contentStyle: { backgroundColor: COLORS.bg },
               }}
             >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

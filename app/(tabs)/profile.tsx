@@ -13,8 +13,7 @@ import {
 
 import { SocialLink, useProfile } from '../../lib/ProfileContext';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
-
-const ACCENT = '#22c55e';
+import { COLORS, SHADOW } from '../../lib/theme';
 
 const PLATFORMS: { label: string; icon: string }[] = [
   { label: 'Facebook', icon: '📘' },
@@ -201,7 +200,7 @@ export default function ProfileScreen() {
       <TextInput
         style={styles.nameInput}
         placeholder="Your name"
-        placeholderTextColor="#666"
+        placeholderTextColor={COLORS.textMuted}
         value={profile.name}
         onChangeText={setName}
         textAlign="center"
@@ -213,7 +212,7 @@ export default function ProfileScreen() {
         <TextInput
           style={styles.bioInput}
           placeholder="Write a short bio about yourself..."
-          placeholderTextColor="#666"
+          placeholderTextColor={COLORS.textMuted}
           value={profile.bio}
           onChangeText={setBio}
           multiline
@@ -251,7 +250,12 @@ export default function ProfileScreen() {
                 style={[styles.platformChip, platform === p.label && styles.platformChipActive]}
                 onPress={() => setPlatform(p.label)}
               >
-                <Text style={styles.platformChipText}>
+                <Text
+                  style={[
+                    styles.platformChipText,
+                    platform === p.label && styles.platformChipTextActive,
+                  ]}
+                >
                   {p.icon} {p.label}
                 </Text>
               </TouchableOpacity>
@@ -261,7 +265,7 @@ export default function ProfileScreen() {
           <TextInput
             style={styles.urlInput}
             placeholder="Paste your profile link or username"
-            placeholderTextColor="#666"
+            placeholderTextColor={COLORS.textMuted}
             value={url}
             onChangeText={setUrl}
             autoCapitalize="none"
@@ -286,11 +290,11 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
   scrollContent: { paddingBottom: 40 },
-  coverWrap: { width: '100%', height: 160, backgroundColor: '#1c1c1e' },
+  coverWrap: { width: '100%', height: 160, backgroundColor: COLORS.primary },
   cover: { width: '100%', height: '100%' },
-  coverPlaceholder: { backgroundColor: '#1c1c1e' },
+  coverPlaceholder: { backgroundColor: COLORS.primary },
   coverBadge: {
     position: 'absolute',
     right: 12,
@@ -298,7 +302,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.45)',
   },
   coverBadgeText: { fontSize: 12, fontWeight: '600', color: '#fff' },
   content: { paddingHorizontal: 20, paddingTop: 8 },
@@ -307,9 +311,10 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.chipInactive,
     borderWidth: 4,
-    borderColor: '#000',
+    borderColor: COLORS.bg,
+    ...SHADOW,
   },
   avatarPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   avatarPlaceholderText: { fontSize: 48 },
@@ -320,17 +325,17 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: ACCENT,
+    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#000',
+    borderColor: COLORS.bg,
   },
-  avatarBadgeText: { fontSize: 14, fontWeight: '700', color: '#000' },
+  avatarBadgeText: { fontSize: 14, fontWeight: '700', color: '#fff' },
   nameInput: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#fff',
+    color: COLORS.textPrimary,
     marginBottom: 24,
     paddingHorizontal: 20,
   },
@@ -338,55 +343,65 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#777',
+    color: COLORS.textSecondary,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
   bioInput: {
-    color: '#fff',
+    color: COLORS.textPrimary,
     fontSize: 15,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.card,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     padding: 14,
     minHeight: 100,
     textAlignVertical: 'top',
+    ...SHADOW,
   },
   linkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.card,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     padding: 12,
     marginBottom: 8,
     gap: 8,
+    ...SHADOW,
   },
   linkInfo: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   linkIcon: { fontSize: 20, marginRight: 10 },
-  linkPlatform: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  linkUrl: { fontSize: 12, color: '#9a9a9a', marginTop: 1 },
+  linkPlatform: { fontSize: 14, fontWeight: '700', color: COLORS.textPrimary },
+  linkUrl: { fontSize: 12, color: COLORS.textSecondary, marginTop: 1 },
   linkAction: { paddingHorizontal: 8, paddingVertical: 6 },
-  linkActionText: { fontSize: 12, fontWeight: '600', color: ACCENT },
-  linkActionDelete: { color: '#ff6b6b' },
+  linkActionText: { fontSize: 12, fontWeight: '600', color: COLORS.primary },
+  linkActionDelete: { color: COLORS.danger },
   form: {
     marginTop: 12,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.card,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     padding: 14,
+    ...SHADOW,
   },
   platformRow: { marginBottom: 10 },
   platformChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.chipInactive,
     marginRight: 8,
   },
-  platformChipActive: { backgroundColor: ACCENT },
-  platformChipText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  platformChipActive: { backgroundColor: COLORS.primary },
+  platformChipText: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
+  platformChipTextActive: { color: '#fff' },
   urlInput: {
-    color: '#fff',
+    color: COLORS.textPrimary,
     fontSize: 14,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.bg,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -394,17 +409,17 @@ const styles = StyleSheet.create({
   formButtons: { flexDirection: 'row', gap: 10, marginTop: 12 },
   saveButton: {
     flex: 1,
-    backgroundColor: ACCENT,
+    backgroundColor: COLORS.primary,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
   },
-  saveButtonText: { fontSize: 14, fontWeight: '700', color: '#000' },
+  saveButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
   cancelButton: {
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.chipInactive,
   },
-  cancelButtonText: { fontSize: 14, fontWeight: '600', color: '#ddd' },
+  cancelButtonText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
 });

@@ -4,8 +4,7 @@ import { SectionList, StyleSheet, Text, TextInput, TouchableOpacity, View } from
 
 import { ATTRACTIONS } from '../../data/attractions';
 import { getRegions, Province } from '../../data/provinces';
-
-const ACCENT = '#22c55e';
+import { colorForIndex, COLORS, SHADOW } from '../../lib/theme';
 
 export default function SpotsScreen() {
   const [query, setQuery] = useState('');
@@ -13,8 +12,9 @@ export default function SpotsScreen() {
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
     return getRegions()
-      .map((region) => ({
+      .map((region, index) => ({
         title: region.name,
+        index,
         data: q ? region.provinces.filter((p) => p.name.toLowerCase().includes(q)) : region.provinces,
       }))
       .filter((section) => section.data.length > 0);
@@ -41,6 +41,7 @@ export default function SpotsScreen() {
         keyExtractor={(item) => item.id}
         renderSectionHeader={({ section }) => (
           <View style={styles.sectionHeader}>
+            <View style={[styles.sectionDot, { backgroundColor: colorForIndex(section.index) }]} />
             <Text style={styles.sectionTitle}>{section.title}</Text>
           </View>
         )}
@@ -76,41 +77,49 @@ function ProvinceSpots({ province }: { province: Province }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
   header: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 4 },
-  title: { fontSize: 22, fontWeight: '800', color: '#fff' },
-  subtitle: { fontSize: 13, color: '#9a9a9a', marginTop: 4 },
+  title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
+  subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
   search: {
     marginHorizontal: 16,
     marginTop: 12,
     marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#1c1c1e',
-    color: '#fff',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    color: COLORS.textPrimary,
     fontSize: 15,
+    ...SHADOW,
   },
   sectionHeader: {
-    backgroundColor: '#000',
+    backgroundColor: COLORS.bg,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
     paddingTop: 20,
     paddingBottom: 8,
+    gap: 8,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#777', textTransform: 'uppercase' },
+  sectionDot: { width: 8, height: 8, borderRadius: 4 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: COLORS.textSecondary, textTransform: 'uppercase' },
   card: {
     marginHorizontal: 16,
     marginBottom: 12,
     padding: 14,
-    borderRadius: 14,
-    backgroundColor: '#1c1c1e',
+    borderRadius: 16,
+    backgroundColor: COLORS.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: COLORS.border,
+    ...SHADOW,
   },
-  provinceName: { fontSize: 16, fontWeight: '700', color: '#fff', marginBottom: 8 },
+  provinceName: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 8 },
   spotRow: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 },
   spotBullet: { fontSize: 13, marginRight: 6 },
   spotTextWrap: { flex: 1 },
-  spotName: { fontSize: 14, fontWeight: '600', color: ACCENT },
-  spotNote: { fontSize: 12, color: '#9a9a9a', marginTop: 1 },
+  spotName: { fontSize: 14, fontWeight: '700', color: COLORS.primary },
+  spotNote: { fontSize: 12, color: COLORS.textSecondary, marginTop: 1 },
 });

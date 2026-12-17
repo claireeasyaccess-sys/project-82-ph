@@ -4,8 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ATTRACTIONS } from '../../data/attractions';
 import { getProvinceById } from '../../data/provinces';
 import { useProvinceData } from '../../lib/ProvinceDataContext';
-
-const ACCENT = '#22c55e';
+import { COLORS, SHADOW } from '../../lib/theme';
 
 export default function SpotsDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,7 +14,7 @@ export default function SpotsDetailScreen() {
   if (!province) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: '#fff' }}>Province not found.</Text>
+        <Text style={{ color: COLORS.textPrimary }}>Province not found.</Text>
       </View>
     );
   }
@@ -56,40 +55,41 @@ export default function SpotsDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 32 },
   header: { marginBottom: 20 },
-  region: { fontSize: 13, color: '#777', fontWeight: '600', textTransform: 'uppercase' },
-  name: { fontSize: 26, fontWeight: '800', color: '#fff', marginTop: 2 },
+  region: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
+  name: { fontSize: 26, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2 },
   visitedBadge: {
     alignSelf: 'flex-start',
     marginTop: 10,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: ACCENT,
+    backgroundColor: COLORS.success,
   },
-  visitedBadgeText: { fontSize: 13, fontWeight: '700', color: '#000' },
+  visitedBadgeText: { fontSize: 13, fontWeight: '700', color: '#fff' },
   sectionTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#777',
+    color: COLORS.textSecondary,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
   spotCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#1c1c1e',
-    borderRadius: 14,
+    backgroundColor: COLORS.card,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: COLORS.border,
     padding: 14,
     marginBottom: 10,
+    ...SHADOW,
   },
   spotBullet: { fontSize: 16, marginRight: 10 },
-  spotName: { fontSize: 15, fontWeight: '700', color: ACCENT },
-  spotNote: { fontSize: 13, color: '#9a9a9a', marginTop: 2 },
-  emptyText: { color: '#777', fontSize: 14 },
+  spotName: { fontSize: 15, fontWeight: '700', color: COLORS.primary },
+  spotNote: { fontSize: 13, color: COLORS.textSecondary, marginTop: 2 },
+  emptyText: { color: COLORS.textMuted, fontSize: 14 },
 });

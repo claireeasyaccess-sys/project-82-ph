@@ -15,8 +15,7 @@ import {
 import { getProvinceById } from '../../data/provinces';
 import { ProvincePhoto, useProvinceData } from '../../lib/ProvinceDataContext';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
-
-const ACCENT = '#22c55e';
+import { COLORS, SHADOW } from '../../lib/theme';
 
 export default function ProvinceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,7 +34,7 @@ export default function ProvinceScreen() {
   if (!province) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: '#fff' }}>Province not found.</Text>
+        <Text style={{ color: COLORS.textPrimary }}>Province not found.</Text>
       </View>
     );
   }
@@ -134,7 +133,7 @@ export default function ProvinceScreen() {
         </TouchableOpacity>
       </View>
 
-      {busy && <ActivityIndicator style={{ marginTop: 12 }} color={ACCENT} />}
+      {busy && <ActivityIndicator style={{ marginTop: 12 }} color={COLORS.primary} />}
 
       <FlatList
         data={photos}
@@ -174,7 +173,7 @@ function PhotoCard({
       <TextInput
         style={styles.captionInput}
         placeholder="Add a description..."
-        placeholderTextColor="#666"
+        placeholderTextColor={COLORS.textMuted}
         value={draft}
         onChangeText={setDraft}
         onBlur={() => onCaptionChange(draft)}
@@ -193,51 +192,52 @@ function PhotoCard({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg },
   header: { padding: 16 },
-  region: { fontSize: 13, color: '#777', fontWeight: '600', textTransform: 'uppercase' },
-  name: { fontSize: 26, fontWeight: '800', color: '#fff', marginTop: 2, marginBottom: 12 },
+  region: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
+  name: { fontSize: 26, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2, marginBottom: 12 },
   visitedButton: {
     alignSelf: 'flex-start',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.chipInactive,
   },
-  visitedButtonActive: { backgroundColor: ACCENT },
-  visitedButtonText: { fontSize: 14, fontWeight: '700', color: '#ddd' },
-  visitedButtonTextActive: { color: '#000' },
+  visitedButtonActive: { backgroundColor: COLORS.success },
+  visitedButtonText: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary },
+  visitedButtonTextActive: { color: '#fff' },
   actionsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10 },
   actionButton: {
     flex: 1,
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.primary,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
   },
-  actionButtonText: { fontSize: 14, fontWeight: '600', color: '#fff' },
+  actionButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
   list: { padding: 16, gap: 16 },
   photoCard: {
     alignItems: 'center',
-    backgroundColor: '#1c1c1e',
+    backgroundColor: COLORS.card,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: COLORS.border,
     paddingVertical: 16,
     marginBottom: 24,
+    ...SHADOW,
   },
   photo: {
     width: '85%',
     aspectRatio: 4 / 3,
     borderRadius: 12,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.chipInactive,
   },
   captionInput: {
     width: '85%',
-    color: '#fff',
+    color: COLORS.textPrimary,
     fontSize: 16,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.bg,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -253,9 +253,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#2c2c2e',
+    backgroundColor: COLORS.chipInactive,
   },
-  photoActionText: { fontSize: 13, fontWeight: '600', color: '#ddd' },
-  photoActionDelete: { color: '#ff6b6b' },
-  emptyText: { textAlign: 'center', color: '#777', marginTop: 24, fontSize: 14 },
+  photoActionText: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
+  photoActionDelete: { color: COLORS.danger },
+  emptyText: { textAlign: 'center', color: COLORS.textMuted, marginTop: 24, fontSize: 14 },
 });

@@ -14,6 +14,7 @@ import {
 
 import { getRegions, Province, TOTAL_PROVINCES } from '../../data/provinces';
 import { useProvinceData } from '../../lib/ProvinceDataContext';
+import { colorForIndex, COLORS, SHADOW } from '../../lib/theme';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
@@ -32,8 +33,9 @@ export default function HomeScreen() {
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
     return getRegions()
-      .map((region) => ({
+      .map((region, index) => ({
         title: region.name,
+        index,
         data: [q ? region.provinces.filter((p) => p.name.toLowerCase().includes(q)) : region.provinces],
       }))
       .filter((section) => section.data[0].length > 0);
@@ -88,6 +90,7 @@ export default function HomeScreen() {
           keyExtractor={(_, index) => `row-${index}`}
           renderSectionHeader={({ section }) => (
             <View style={styles.sectionHeader}>
+              <View style={[styles.sectionDot, { backgroundColor: colorForIndex(section.index) }]} />
               <Text style={styles.sectionTitle}>{section.title}</Text>
             </View>
           )}
@@ -155,38 +158,48 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
   );
 }
 
-const ACCENT = '#22c55e';
-
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: COLORS.bg },
   hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { backgroundColor: '#1c1c1e', alignItems: 'center', justifyContent: 'center' },
-  heroFallbackText: { color: '#777', fontSize: 12 },
-  versionText: { textAlign: 'center', color: '#444', fontSize: 10, paddingVertical: 6 },
+  heroFallback: { backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  heroFallbackText: { color: COLORS.textSecondary, fontSize: 12 },
+  versionText: { textAlign: 'center', color: COLORS.textMuted, fontSize: 10, paddingVertical: 6 },
   welcomeBlock: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 4 },
-  welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 6 },
-  welcomeDescription: { fontSize: 13, lineHeight: 18, color: '#9a9a9a' },
+  welcomeTitle: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary, marginBottom: 6 },
+  welcomeDescription: { fontSize: 13, lineHeight: 18, color: COLORS.textSecondary },
   progressBlock: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
-  progressText: { fontSize: 14, fontWeight: '600', color: ACCENT, marginBottom: 6 },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: '#1c1c1e', overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: ACCENT, borderRadius: 4 },
+  progressText: { fontSize: 14, fontWeight: '700', color: COLORS.primary, marginBottom: 6 },
+  progressTrack: { height: 8, borderRadius: 4, backgroundColor: COLORS.chipInactive, overflow: 'hidden' },
+  progressFill: { height: 8, backgroundColor: COLORS.primary, borderRadius: 4 },
   search: {
     marginHorizontal: 16,
     marginBottom: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: '#1c1c1e',
-    color: '#fff',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    color: COLORS.textPrimary,
     fontSize: 15,
+    ...SHADOW,
   },
   sectionHeader: {
-    backgroundColor: '#000',
+    backgroundColor: COLORS.bg,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
     paddingTop: 28,
     paddingBottom: 10,
+    gap: 8,
   },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: '#777', textTransform: 'uppercase' },
+  sectionDot: { width: 8, height: 8, borderRadius: 4 },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+    textTransform: 'uppercase',
+  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -197,10 +210,11 @@ const styles = StyleSheet.create({
   cardImage: {
     width: CARD_WIDTH,
     height: CARD_WIDTH,
-    borderRadius: 10,
-    backgroundColor: '#1c1c1e',
+    borderRadius: 14,
+    backgroundColor: COLORS.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: COLORS.border,
+    ...SHADOW,
   },
   cardPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   cardPlaceholderText: { fontSize: 20 },
@@ -211,10 +225,12 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: ACCENT,
+    backgroundColor: COLORS.success,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: COLORS.card,
   },
-  badgeText: { color: '#000', fontSize: 11, fontWeight: '800' },
-  cardName: { marginTop: 4, fontSize: 11, color: '#ddd', textAlign: 'center' },
+  badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  cardName: { marginTop: 6, fontSize: 11, color: COLORS.textPrimary, fontWeight: '600', textAlign: 'center' },
 });
