@@ -17,11 +17,12 @@ import { useProvinceData } from '../lib/ProvinceDataContext';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
-const GRID_GAP = 24;
+const COLUMN_GAP = 16;
+const ROW_GAP = 36;
 const HERO_ASPECT_RATIO = 1774 / 887;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HERO_HEIGHT = SCREEN_WIDTH / HERO_ASPECT_RATIO;
-const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP * (COLUMNS - 1)) / COLUMNS;
+const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - COLUMN_GAP * (COLUMNS - 1)) / COLUMNS;
 
 export default function HomeScreen() {
   const { visitedCount, loaded } = useProvinceData();
@@ -129,7 +130,7 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
   return (
     <Link href={{ pathname: '/province/[id]', params: { id: province.id } }} asChild>
       <TouchableOpacity
-        style={[styles.card, spaced && { marginRight: GRID_GAP }]}
+        style={[styles.card, spaced && { marginRight: COLUMN_GAP }]}
         activeOpacity={0.7}
       >
         <View style={styles.cardImageWrap}>
@@ -182,17 +183,16 @@ const styles = StyleSheet.create({
   sectionHeader: {
     backgroundColor: '#000',
     paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 6,
+    paddingTop: 28,
+    paddingBottom: 10,
   },
   sectionTitle: { fontSize: 13, fontWeight: '700', color: '#777', textTransform: 'uppercase' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 16,
-    paddingBottom: 10,
   },
-  card: { width: CARD_WIDTH, marginBottom: GRID_GAP },
+  card: { width: CARD_WIDTH, marginBottom: ROW_GAP },
   cardImageWrap: { position: 'relative' },
   cardImage: {
     width: CARD_WIDTH,
