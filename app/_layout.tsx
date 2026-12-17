@@ -20,8 +20,11 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: '#000' },
             }}
           >
-            <Stack.Screen name="index" options={{ title: 'Project 82 PH' }} />
-            <Stack.Screen name="province/[id]" options={{ title: '' }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="province/[id]"
+              options={{ title: '', headerBackTitle: 'Back' }}
+            />
           </Stack>
         </ProvinceDataProvider>
       </SafeAreaProvider>

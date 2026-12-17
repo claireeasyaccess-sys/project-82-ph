@@ -1,0 +1,37 @@
+import { Tabs } from 'expo-router';
+import { Text } from 'react-native';
+
+const ACCENT = '#22c55e';
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerStyle: { backgroundColor: '#000' },
+        headerTintColor: '#fff',
+        headerTitleStyle: { fontWeight: '700' },
+        headerShadowVisible: false,
+        tabBarStyle: { backgroundColor: '#000', borderTopColor: 'rgba(255,255,255,0.08)' },
+        tabBarActiveTintColor: ACCENT,
+        tabBarInactiveTintColor: '#777',
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Project 82 PH',
+          tabBarLabel: 'Home',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🏠</Text>,
+        }}
+      />
+      <Tabs.Screen
+        name="map"
+        options={{
+          title: 'Map',
+          tabBarLabel: 'Map',
+          tabBarIcon: ({ color }) => <Text style={{ fontSize: 18, color }}>🗺️</Text>,
+        }}
+      />
+    </Tabs>
+  );
+}

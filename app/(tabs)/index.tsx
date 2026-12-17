@@ -12,8 +12,8 @@ import {
   View,
 } from 'react-native';
 
-import { getRegions, Province, TOTAL_PROVINCES } from '../data/provinces';
-import { useProvinceData } from '../lib/ProvinceDataContext';
+import { getRegions, Province, TOTAL_PROVINCES } from '../../data/provinces';
+import { useProvinceData } from '../../lib/ProvinceDataContext';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
@@ -49,7 +49,7 @@ export default function HomeScreen() {
         </View>
       ) : (
         <Image
-          source={require('../assets/hero-banner.png')}
+          source={require('../../assets/hero-banner.png')}
           style={styles.hero}
           resizeMode="cover"
           onError={() => setHeroFailed(true)}
@@ -72,12 +72,6 @@ export default function HomeScreen() {
           <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
       </View>
-
-      <Link href="/map" asChild>
-        <TouchableOpacity style={styles.mapButton} activeOpacity={0.8}>
-          <Text style={styles.mapButtonText}>🗺️ View Map</Text>
-        </TouchableOpacity>
-      </Link>
 
       <TextInput
         style={styles.search}
@@ -176,16 +170,6 @@ const styles = StyleSheet.create({
   progressText: { fontSize: 14, fontWeight: '600', color: ACCENT, marginBottom: 6 },
   progressTrack: { height: 8, borderRadius: 4, backgroundColor: '#1c1c1e', overflow: 'hidden' },
   progressFill: { height: 8, backgroundColor: ACCENT, borderRadius: 4 },
-  mapButton: {
-    marginHorizontal: 16,
-    marginTop: 4,
-    marginBottom: 10,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: '#1c1c1e',
-    alignItems: 'center',
-  },
-  mapButtonText: { color: '#fff', fontSize: 14, fontWeight: '700' },
   search: {
     marginHorizontal: 16,
     marginBottom: 8,
