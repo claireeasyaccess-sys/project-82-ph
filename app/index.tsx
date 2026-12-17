@@ -92,14 +92,15 @@ export default function HomeScreen() {
           renderItem={({ item }) => <ProvinceGrid provinces={item} />}
           contentContainerStyle={{ paddingBottom: 24 }}
           stickySectionHeadersEnabled={false}
+          ListFooterComponent={
+            <Text style={styles.versionText}>
+              {Updates.isEmbeddedLaunch
+                ? 'build: embedded (no OTA update)'
+                : `update: ${Updates.updateId ?? 'unknown'} · ${Updates.createdAt?.toLocaleString() ?? ''}`}
+            </Text>
+          }
         />
       )}
-
-      <Text style={styles.versionText}>
-        {Updates.isEmbeddedLaunch
-          ? 'build: embedded (no OTA update)'
-          : `update: ${Updates.updateId ?? 'unknown'} · ${Updates.createdAt?.toLocaleString() ?? ''}`}
-      </Text>
     </View>
   );
 }
