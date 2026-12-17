@@ -1,0 +1,327 @@
+import { useState } from 'react';
+import {
+  Alert,
+  Image,
+  Linking,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
+import { SocialLink, useProfile } from '../../lib/ProfileContext';
+import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
+
+const ACCENT = '#22c55e';
+
+const PLATFORMS: { label: string; icon: string }[] = [
+  { label: 'Facebook', icon: '📘' },
+  { label: 'Instagram', icon: '📸' },
+  { label: 'X / Twitter', icon: '🐦' },
+  { label: 'TikTok', icon: '🎵' },
+  { label: 'YouTube', icon: '▶️' },
+  { label: 'Website', icon: '🌐' },
+  { label: 'Other', icon: '🔗' },
+];
+
+function iconFor(platform: string) {
+  return PLATFORMS.find((p) => p.label === platform)?.icon ?? '🔗';
+}
+
+export default function ProfileScreen() {
+  const { profile, setName, setBio, setPhoto, removePhoto, addLink, updateLink, removeLink } =
+    useProfile();
+
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [platform, setPlatform] = useState(PLATFORMS[0].label);
+  const [url, setUrl] = useState('');
+
+  function handleAvatarPress() {
+    const options: Parameters<typeof Alert.alert>[2] = [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Take Photo',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const uri = await takePhoto();
+            if (uri) await setPhoto(uri);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+      {
+        text: 'Choose from Library',
+        onPress: async () => {
+          setBusy(true);
+          try {
+            const uri = await pickFromLibrary();
+            if (uri) await setPhoto(uri);
+          } finally {
+            setBusy(false);
+          }
+        },
+      },
+    ];
+    if (profile.photoUri) {
+      options.push({
+        text: 'Remove Photo',
+        style: 'destructive',
+        onPress: () => removePhoto(),
+      });
+    }
+    Alert.alert('Profile Photo', undefined, options);
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setPlatform(PLATFORMS[0].label);
+    setUrl('');
+  }
+
+  function handleSaveLink() {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      Alert.alert('Add a link', 'Please enter a URL or username first.');
+      return;
+    }
+    if (editingId) {
+      updateLink(editingId, platform, trimmed);
+    } else {
+      addLink(platform, trimmed);
+    }
+    resetForm();
+  }
+
+  function handleEditLink(link: SocialLink) {
+    setEditingId(link.id);
+    setPlatform(link.platform);
+    setUrl(link.url);
+  }
+
+  function handleRemoveLink(id: string) {
+    Alert.alert('Remove link', 'Remove this social media link?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Remove', style: 'destructive', onPress: () => removeLink(id) },
+    ]);
+  }
+
+  function handleOpenLink(rawUrl: string) {
+    const target = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    Linking.openURL(target).catch(() => {
+      Alert.alert('Couldn\u2019t open link', target);
+    });
+  }
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.avatarWrap}>
+        <TouchableOpacity onPress={handleAvatarPress} disabled={busy} activeOpacity={0.8}>
+          {profile.photoUri ? (
+            <Image source={{ uri: profile.photoUri }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, styles.avatarPlaceholder]}>
+              <Text style={styles.avatarPlaceholderText}>👤</Text>
+            </View>
+          )}
+          <View style={styles.avatarBadge}>
+            <Text style={styles.avatarBadgeText}>✎</Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      <TextInput
+        style={styles.nameInput}
+        placeholder="Your name"
+        placeholderTextColor="#666"
+        value={profile.name}
+        onChangeText={setName}
+        textAlign="center"
+      />
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>About Me</Text>
+        <TextInput
+          style={styles.bioInput}
+          placeholder="Write a short bio about yourself..."
+          placeholderTextColor="#666"
+          value={profile.bio}
+          onChangeText={setBio}
+          multiline
+        />
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Social Media Links</Text>
+
+        {profile.links.map((link) => (
+          <View key={link.id} style={styles.linkRow}>
+            <TouchableOpacity style={styles.linkInfo} onPress={() => handleOpenLink(link.url)}>
+              <Text style={styles.linkIcon}>{iconFor(link.platform)}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.linkPlatform}>{link.platform}</Text>
+                <Text style={styles.linkUrl} numberOfLines={1}>
+                  {link.url}
+                </Text>
+              </View>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkAction} onPress={() => handleEditLink(link)}>
+              <Text style={styles.linkActionText}>Edit</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkAction} onPress={() => handleRemoveLink(link.id)}>
+              <Text style={[styles.linkActionText, styles.linkActionDelete]}>Delete</Text>
+            </TouchableOpacity>
+          </View>
+        ))}
+
+        <View style={styles.form}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.platformRow}>
+            {PLATFORMS.map((p) => (
+              <TouchableOpacity
+                key={p.label}
+                style={[styles.platformChip, platform === p.label && styles.platformChipActive]}
+                onPress={() => setPlatform(p.label)}
+              >
+                <Text style={styles.platformChipText}>
+                  {p.icon} {p.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          <TextInput
+            style={styles.urlInput}
+            placeholder="Paste your profile link or username"
+            placeholderTextColor="#666"
+            value={url}
+            onChangeText={setUrl}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+
+          <View style={styles.formButtons}>
+            <TouchableOpacity style={styles.saveButton} onPress={handleSaveLink}>
+              <Text style={styles.saveButtonText}>{editingId ? 'Update Link' : '+ Add Link'}</Text>
+            </TouchableOpacity>
+            {editingId && (
+              <TouchableOpacity style={styles.cancelButton} onPress={resetForm}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#000' },
+  content: { padding: 20, paddingBottom: 40 },
+  avatarWrap: { alignItems: 'center', marginTop: 12, marginBottom: 16 },
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: '#1c1c1e',
+  },
+  avatarPlaceholder: { alignItems: 'center', justifyContent: 'center' },
+  avatarPlaceholderText: { fontSize: 48 },
+  avatarBadge: {
+    position: 'absolute',
+    bottom: 2,
+    right: 2,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: ACCENT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#000',
+  },
+  avatarBadgeText: { fontSize: 14, fontWeight: '700', color: '#000' },
+  nameInput: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#fff',
+    marginBottom: 24,
+  },
+  section: { marginBottom: 28 },
+  sectionTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#777',
+    textTransform: 'uppercase',
+    marginBottom: 10,
+  },
+  bioInput: {
+    color: '#fff',
+    fontSize: 15,
+    backgroundColor: '#1c1c1e',
+    borderRadius: 12,
+    padding: 14,
+    minHeight: 100,
+    textAlignVertical: 'top',
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1c1c1e',
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+    gap: 8,
+  },
+  linkInfo: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  linkIcon: { fontSize: 20, marginRight: 10 },
+  linkPlatform: { fontSize: 14, fontWeight: '700', color: '#fff' },
+  linkUrl: { fontSize: 12, color: '#9a9a9a', marginTop: 1 },
+  linkAction: { paddingHorizontal: 8, paddingVertical: 6 },
+  linkActionText: { fontSize: 12, fontWeight: '600', color: ACCENT },
+  linkActionDelete: { color: '#ff6b6b' },
+  form: {
+    marginTop: 12,
+    backgroundColor: '#1c1c1e',
+    borderRadius: 14,
+    padding: 14,
+  },
+  platformRow: { marginBottom: 10 },
+  platformChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 16,
+    backgroundColor: '#2c2c2e',
+    marginRight: 8,
+  },
+  platformChipActive: { backgroundColor: ACCENT },
+  platformChipText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  urlInput: {
+    color: '#fff',
+    fontSize: 14,
+    backgroundColor: '#2c2c2e',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  formButtons: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  saveButton: {
+    flex: 1,
+    backgroundColor: ACCENT,
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  saveButtonText: { fontSize: 14, fontWeight: '700', color: '#000' },
+  cancelButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: '#2c2c2e',
+  },
+  cancelButtonText: { fontSize: 14, fontWeight: '600', color: '#ddd' },
+});
