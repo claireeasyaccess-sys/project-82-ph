@@ -1,19 +1,21 @@
 import { Tabs } from 'expo-router';
 import { Text } from 'react-native';
 
-import { COLORS } from '../../lib/theme';
+import { useAppTheme } from '../../lib/ThemeContext';
 
 export default function TabsLayout() {
+  const { colors } = useAppTheme();
+
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: COLORS.card },
-        headerTintColor: COLORS.textPrimary,
+        headerStyle: { backgroundColor: colors.card },
+        headerTintColor: colors.textPrimary,
         headerTitleStyle: { fontWeight: '700' },
         headerShadowVisible: true,
-        tabBarStyle: { backgroundColor: COLORS.card, borderTopColor: COLORS.border },
-        tabBarActiveTintColor: COLORS.primary,
-        tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
       }}
     >
       <Tabs.Screen

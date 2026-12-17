@@ -1,4 +1,4 @@
-export const COLORS = {
+export const LIGHT_COLORS = {
   bg: '#F7F7FA',
   card: '#FFFFFF',
   border: '#ECECEE',
@@ -13,6 +13,24 @@ export const COLORS = {
   textMuted: '#AFAFAF',
   chipInactive: '#F1F1F4',
 };
+
+export const DARK_COLORS = {
+  bg: '#000000',
+  card: '#1C1C1E',
+  border: 'rgba(255,255,255,0.1)',
+  primary: '#FF6A33',
+  primaryDark: '#FF5B00',
+  primarySoft: '#3A2415',
+  success: '#00BFA6',
+  successSoft: '#123C36',
+  danger: '#FF6B6B',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#9A9A9A',
+  textMuted: '#6B6B6E',
+  chipInactive: '#2C2C2E',
+};
+
+export type ThemeColors = typeof LIGHT_COLORS;
 
 export const REGION_COLORS = [
   '#FF5B00',

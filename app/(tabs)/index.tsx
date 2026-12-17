@@ -14,7 +14,8 @@ import {
 
 import { getRegions, Province, TOTAL_PROVINCES } from '../../data/provinces';
 import { useProvinceData } from '../../lib/ProvinceDataContext';
-import { colorForIndex, COLORS, SHADOW } from '../../lib/theme';
+import { useAppTheme } from '../../lib/ThemeContext';
+import { colorForIndex, SHADOW, ThemeColors } from '../../lib/theme';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
@@ -27,6 +28,8 @@ const CARD_WIDTH = (SCREEN_WIDTH - GRID_PADDING * 2 - COLUMN_GAP * (COLUMNS - 1)
 
 export default function HomeScreen() {
   const { visitedCount, loaded } = useProvinceData();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [query, setQuery] = useState('');
   const [heroFailed, setHeroFailed] = useState(false);
 
@@ -78,7 +81,7 @@ export default function HomeScreen() {
       <TextInput
         style={styles.search}
         placeholder="Search a province..."
-        placeholderTextColor="#777"
+        placeholderTextColor={colors.textMuted}
         value={query}
         onChangeText={setQuery}
         autoCorrect={false}
@@ -111,6 +114,9 @@ export default function HomeScreen() {
 }
 
 function ProvinceGrid({ provinces }: { provinces: Province[] }) {
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.grid}>
       {provinces.map((province, index) => (
@@ -126,6 +132,8 @@ function ProvinceGrid({ provinces }: { provinces: Province[] }) {
 
 function ProvinceCard({ province, spaced }: { province: Province; spaced: boolean }) {
   const { isVisited, getPhotos } = useProvinceData();
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const visited = isVisited(province.id);
   const photos = getPhotos(province.id);
   const thumbnail = photos[0]?.uri;
@@ -158,79 +166,81 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
-  heroFallback: { backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  heroFallbackText: { color: COLORS.textSecondary, fontSize: 12 },
-  versionText: { textAlign: 'center', color: COLORS.textMuted, fontSize: 10, paddingVertical: 6 },
-  welcomeBlock: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 4 },
-  welcomeTitle: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary, marginBottom: 6 },
-  welcomeDescription: { fontSize: 13, lineHeight: 18, color: COLORS.textSecondary },
-  progressBlock: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
-  progressText: { fontSize: 14, fontWeight: '700', color: COLORS.primary, marginBottom: 6 },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: COLORS.chipInactive, overflow: 'hidden' },
-  progressFill: { height: 8, backgroundColor: COLORS.primary, borderRadius: 4 },
-  search: {
-    marginHorizontal: 16,
-    marginBottom: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    color: COLORS.textPrimary,
-    fontSize: 15,
-    ...SHADOW,
-  },
-  sectionHeader: {
-    backgroundColor: COLORS.bg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 28,
-    paddingBottom: 10,
-    gap: 8,
-  },
-  sectionDot: { width: 8, height: 8, borderRadius: 4 },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
-    textTransform: 'uppercase',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 16,
-  },
-  card: { width: CARD_WIDTH, marginBottom: ROW_GAP },
-  cardImageWrap: { position: 'relative' },
-  cardImage: {
-    width: CARD_WIDTH,
-    height: CARD_WIDTH,
-    borderRadius: 14,
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    ...SHADOW,
-  },
-  cardPlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  cardPlaceholderText: { fontSize: 20 },
-  badge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: COLORS.success,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: COLORS.card,
-  },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  cardName: { marginTop: 6, fontSize: 11, color: COLORS.textPrimary, fontWeight: '600', textAlign: 'center' },
-});
+function createStyles(COLORS: ThemeColors) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: COLORS.bg },
+    hero: { width: SCREEN_WIDTH, height: HERO_HEIGHT },
+    heroFallback: { backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    heroFallbackText: { color: COLORS.textSecondary, fontSize: 12 },
+    versionText: { textAlign: 'center', color: COLORS.textMuted, fontSize: 10, paddingVertical: 6 },
+    welcomeBlock: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 4 },
+    welcomeTitle: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary, marginBottom: 6 },
+    welcomeDescription: { fontSize: 13, lineHeight: 18, color: COLORS.textSecondary },
+    progressBlock: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
+    progressText: { fontSize: 14, fontWeight: '700', color: COLORS.primary, marginBottom: 6 },
+    progressTrack: { height: 8, borderRadius: 4, backgroundColor: COLORS.chipInactive, overflow: 'hidden' },
+    progressFill: { height: 8, backgroundColor: COLORS.primary, borderRadius: 4 },
+    search: {
+      marginHorizontal: 16,
+      marginBottom: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 12,
+      backgroundColor: COLORS.card,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      color: COLORS.textPrimary,
+      fontSize: 15,
+      ...SHADOW,
+    },
+    sectionHeader: {
+      backgroundColor: COLORS.bg,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingTop: 28,
+      paddingBottom: 10,
+      gap: 8,
+    },
+    sectionDot: { width: 8, height: 8, borderRadius: 4 },
+    sectionTitle: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: COLORS.textSecondary,
+      textTransform: 'uppercase',
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      paddingHorizontal: 16,
+    },
+    card: { width: CARD_WIDTH, marginBottom: ROW_GAP },
+    cardImageWrap: { position: 'relative' },
+    cardImage: {
+      width: CARD_WIDTH,
+      height: CARD_WIDTH,
+      borderRadius: 14,
+      backgroundColor: COLORS.card,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      ...SHADOW,
+    },
+    cardPlaceholder: { alignItems: 'center', justifyContent: 'center' },
+    cardPlaceholderText: { fontSize: 20 },
+    badge: {
+      position: 'absolute',
+      top: 4,
+      right: 4,
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: COLORS.success,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1.5,
+      borderColor: COLORS.card,
+    },
+    badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+    cardName: { marginTop: 6, fontSize: 11, color: COLORS.textPrimary, fontWeight: '600', textAlign: 'center' },
+  });
+}

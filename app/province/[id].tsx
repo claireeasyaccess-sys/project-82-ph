@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -15,11 +15,14 @@ import {
 import { getProvinceById } from '../../data/provinces';
 import { ProvincePhoto, useProvinceData } from '../../lib/ProvinceDataContext';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
-import { COLORS, SHADOW } from '../../lib/theme';
+import { useAppTheme } from '../../lib/ThemeContext';
+import { SHADOW, ThemeColors } from '../../lib/theme';
 
 export default function ProvinceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const province = getProvinceById(id);
+  const { colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     isVisited,
     getPhotos,
@@ -34,7 +37,7 @@ export default function ProvinceScreen() {
   if (!province) {
     return (
       <View style={styles.center}>
-        <Text style={{ color: COLORS.textPrimary }}>Province not found.</Text>
+        <Text style={{ color: colors.textPrimary }}>Province not found.</Text>
       </View>
     );
   }
@@ -133,7 +136,7 @@ export default function ProvinceScreen() {
         </TouchableOpacity>
       </View>
 
-      {busy && <ActivityIndicator style={{ marginTop: 12 }} color={COLORS.primary} />}
+      {busy && <ActivityIndicator style={{ marginTop: 12 }} color={colors.primary} />}
 
       <FlatList
         data={photos}
@@ -144,6 +147,8 @@ export default function ProvinceScreen() {
         renderItem={({ item }) => (
           <PhotoCard
             photo={item}
+            styles={styles}
+            placeholderColor={colors.textMuted}
             onRemove={() => handleRemove(item.uri)}
             onReplace={() => handleReplace(item.uri)}
             onCaptionChange={(caption) => setPhotoCaption(province!.id, item.uri, caption)}
@@ -156,11 +161,15 @@ export default function ProvinceScreen() {
 
 function PhotoCard({
   photo,
+  styles,
+  placeholderColor,
   onRemove,
   onReplace,
   onCaptionChange,
 }: {
   photo: ProvincePhoto;
+  styles: ReturnType<typeof createStyles>;
+  placeholderColor: string;
   onRemove: () => void;
   onReplace: () => void;
   onCaptionChange: (caption: string) => void;
@@ -173,7 +182,7 @@ function PhotoCard({
       <TextInput
         style={styles.captionInput}
         placeholder="Add a description..."
-        placeholderTextColor={COLORS.textMuted}
+        placeholderTextColor={placeholderColor}
         value={draft}
         onChangeText={setDraft}
         onBlur={() => onCaptionChange(draft)}
@@ -191,71 +200,73 @@ function PhotoCard({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg },
-  header: { padding: 16 },
-  region: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
-  name: { fontSize: 26, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2, marginBottom: 12 },
-  visitedButton: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: COLORS.chipInactive,
-  },
-  visitedButtonActive: { backgroundColor: COLORS.success },
-  visitedButtonText: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary },
-  visitedButtonTextActive: { color: '#fff' },
-  actionsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10 },
-  actionButton: {
-    flex: 1,
-    backgroundColor: COLORS.primary,
-    paddingVertical: 12,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  actionButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
-  list: { padding: 16, gap: 16 },
-  photoCard: {
-    alignItems: 'center',
-    backgroundColor: COLORS.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingVertical: 16,
-    marginBottom: 24,
-    ...SHADOW,
-  },
-  photo: {
-    width: '85%',
-    aspectRatio: 4 / 3,
-    borderRadius: 12,
-    backgroundColor: COLORS.chipInactive,
-  },
-  captionInput: {
-    width: '85%',
-    color: COLORS.textPrimary,
-    fontSize: 16,
-    backgroundColor: COLORS.bg,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginTop: 10,
-    minHeight: 48,
-  },
-  photoActionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 12,
-  },
-  photoActionButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: COLORS.chipInactive,
-  },
-  photoActionText: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
-  photoActionDelete: { color: COLORS.danger },
-  emptyText: { textAlign: 'center', color: COLORS.textMuted, marginTop: 24, fontSize: 14 },
-});
+function createStyles(COLORS: ThemeColors) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: COLORS.bg },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.bg },
+    header: { padding: 16 },
+    region: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '600', textTransform: 'uppercase' },
+    name: { fontSize: 26, fontWeight: '800', color: COLORS.textPrimary, marginTop: 2, marginBottom: 12 },
+    visitedButton: {
+      alignSelf: 'flex-start',
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: COLORS.chipInactive,
+    },
+    visitedButtonActive: { backgroundColor: COLORS.success },
+    visitedButtonText: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary },
+    visitedButtonTextActive: { color: '#fff' },
+    actionsRow: { flexDirection: 'row', paddingHorizontal: 16, gap: 10 },
+    actionButton: {
+      flex: 1,
+      backgroundColor: COLORS.primary,
+      paddingVertical: 12,
+      borderRadius: 12,
+      alignItems: 'center',
+    },
+    actionButtonText: { fontSize: 14, fontWeight: '700', color: '#fff' },
+    list: { padding: 16, gap: 16 },
+    photoCard: {
+      alignItems: 'center',
+      backgroundColor: COLORS.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      paddingVertical: 16,
+      marginBottom: 24,
+      ...SHADOW,
+    },
+    photo: {
+      width: '85%',
+      aspectRatio: 4 / 3,
+      borderRadius: 12,
+      backgroundColor: COLORS.chipInactive,
+    },
+    captionInput: {
+      width: '85%',
+      color: COLORS.textPrimary,
+      fontSize: 16,
+      backgroundColor: COLORS.bg,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      marginTop: 10,
+      minHeight: 48,
+    },
+    photoActionsRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginTop: 12,
+    },
+    photoActionButton: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: COLORS.chipInactive,
+    },
+    photoActionText: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary },
+    photoActionDelete: { color: COLORS.danger },
+    emptyText: { textAlign: 'center', color: COLORS.textMuted, marginTop: 24, fontSize: 14 },
+  });
+}

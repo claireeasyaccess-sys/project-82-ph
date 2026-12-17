@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Animated, Dimensions, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { PROVINCES } from '../../data/provinces';
 import { MAP_VIEWBOX, METRO_MANILA_PATH, PROVINCE_PATHS } from '../../data/provinceMap';
 import { useProvinceData } from '../../lib/ProvinceDataContext';
-import { COLORS, SHADOW } from '../../lib/theme';
+import { useAppTheme } from '../../lib/ThemeContext';
+import { SHADOW, ThemeColors } from '../../lib/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const MAP_WIDTH = SCREEN_WIDTH - 32;
@@ -22,6 +23,11 @@ function distanceBetween(touches: { pageX: number; pageY: number }[]) {
 
 export default function MapScreen() {
   const { isVisited } = useProvinceData();
+  const { mode, colors } = useAppTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const unvisitedStops =
+    mode === 'dark' ? (['#3A3A3C', '#2C2C2E'] as const) : (['#E4E4EA', '#C9C9D2'] as const);
+  const metroFill = mode === 'dark' ? '#2C2C2E' : '#D8D8DE';
 
   const scaleRef = useRef(1);
   const translateRef = useRef({ x: 0, y: 0 });
@@ -132,12 +138,12 @@ export default function MapScreen() {
                 <Stop offset="1" stopColor="#00A98D" />
               </LinearGradient>
               <LinearGradient id="unvisitedGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#E4E4EA" />
-                <Stop offset="1" stopColor="#C9C9D2" />
+                <Stop offset="0" stopColor={unvisitedStops[0]} />
+                <Stop offset="1" stopColor={unvisitedStops[1]} />
               </LinearGradient>
             </Defs>
 
-            <Path d={METRO_MANILA_PATH} fill="#D8D8DE" stroke="#fff" strokeWidth={0.5} />
+            <Path d={METRO_MANILA_PATH} fill={metroFill} stroke={colors.card} strokeWidth={0.5} />
 
             {PROVINCES.map((province) => {
               const d = PROVINCE_PATHS[province.id];
@@ -148,7 +154,7 @@ export default function MapScreen() {
                   key={province.id}
                   d={d}
                   fill={visited ? 'url(#visitedGrad)' : 'url(#unvisitedGrad)'}
-                  stroke="#fff"
+                  stroke={colors.card}
                   strokeWidth={0.6}
                   onPress={() =>
                     router.push({ pathname: '/province/[id]', params: { id: province.id } })
@@ -162,11 +168,11 @@ export default function MapScreen() {
 
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: COLORS.success }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: colors.success }]} />
           <Text style={styles.legendText}>Visited</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: '#C9C9D2' }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: unvisitedStops[1] }]} />
           <Text style={styles.legendText}>Not yet</Text>
         </View>
       </View>
@@ -174,32 +180,34 @@ export default function MapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  header: { padding: 16, paddingBottom: 8 },
-  title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
-  subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
-  mapWrap: {
-    flex: 1,
-    marginHorizontal: 16,
-    marginBottom: 8,
-    backgroundColor: COLORS.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...SHADOW,
-  },
-  mapInner: {
-    width: MAP_WIDTH,
-    height: Math.min(MAP_HEIGHT, SCREEN_HEIGHT),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  legendRow: { flexDirection: 'row', gap: 20, justifyContent: 'center', paddingBottom: 24 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  legendSwatch: { width: 14, height: 14, borderRadius: 4 },
-  legendText: { color: COLORS.textSecondary, fontSize: 13 },
-});
+function createStyles(COLORS: ThemeColors) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: COLORS.bg },
+    header: { padding: 16, paddingBottom: 8 },
+    title: { fontSize: 22, fontWeight: '800', color: COLORS.textPrimary },
+    subtitle: { fontSize: 13, color: COLORS.textSecondary, marginTop: 4 },
+    mapWrap: {
+      flex: 1,
+      marginHorizontal: 16,
+      marginBottom: 8,
+      backgroundColor: COLORS.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: COLORS.border,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...SHADOW,
+    },
+    mapInner: {
+      width: MAP_WIDTH,
+      height: Math.min(MAP_HEIGHT, SCREEN_HEIGHT),
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    legendRow: { flexDirection: 'row', gap: 20, justifyContent: 'center', paddingBottom: 24 },
+    legendItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    legendSwatch: { width: 14, height: 14, borderRadius: 4 },
+    legendText: { color: COLORS.textSecondary, fontSize: 13 },
+  });
+}
