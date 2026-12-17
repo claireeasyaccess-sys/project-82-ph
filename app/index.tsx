@@ -130,7 +130,7 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
   return (
     <Link href={{ pathname: '/province/[id]', params: { id: province.id } }} asChild>
       <TouchableOpacity
-        style={[styles.card, spaced && { marginRight: COLUMN_GAP }]}
+        style={StyleSheet.flatten([styles.card, spaced && { marginRight: COLUMN_GAP }])}
         activeOpacity={0.7}
       >
         <View style={styles.cardImageWrap}>
