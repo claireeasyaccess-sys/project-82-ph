@@ -17,7 +17,7 @@ import { useProvinceData } from '../lib/ProvinceDataContext';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
-const GRID_GAP = 18;
+const GRID_GAP = 24;
 const HERO_ASPECT_RATIO = 1774 / 887;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const HERO_HEIGHT = SCREEN_WIDTH / HERO_ASPECT_RATIO;
@@ -193,7 +193,14 @@ const styles = StyleSheet.create({
   },
   card: { width: CARD_WIDTH, marginBottom: GRID_GAP },
   cardImageWrap: { position: 'relative' },
-  cardImage: { width: CARD_WIDTH, height: CARD_WIDTH, borderRadius: 10, backgroundColor: '#1c1c1e' },
+  cardImage: {
+    width: CARD_WIDTH,
+    height: CARD_WIDTH,
+    borderRadius: 10,
+    backgroundColor: '#1c1c1e',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
   cardPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   cardPlaceholderText: { fontSize: 20 },
   badge: {
