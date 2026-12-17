@@ -17,7 +17,7 @@ import { useProvinceData } from '../lib/ProvinceDataContext';
 
 const COLUMNS = 4;
 const GRID_PADDING = 16;
-const COLUMN_GAP = 16;
+const COLUMN_GAP = 28;
 const ROW_GAP = 36;
 const HERO_ASPECT_RATIO = 1774 / 887;
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
