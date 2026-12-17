@@ -124,7 +124,7 @@ function ProvinceCard({ province, spaced }: { province: Province; spaced: boolea
   const { isVisited, getPhotos } = useProvinceData();
   const visited = isVisited(province.id);
   const photos = getPhotos(province.id);
-  const thumbnail = photos[0];
+  const thumbnail = photos[0]?.uri;
 
   return (
     <Link href={{ pathname: '/province/[id]', params: { id: province.id } }} asChild>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   heroFallback: { backgroundColor: '#1c1c1e', alignItems: 'center', justifyContent: 'center' },
   heroFallbackText: { color: '#777', fontSize: 12 },
   versionText: { textAlign: 'center', color: '#444', fontSize: 10, paddingVertical: 6 },
-  welcomeBlock: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 4 },
+  welcomeBlock: { paddingHorizontal: 16, paddingTop: 24, paddingBottom: 4 },
   welcomeTitle: { fontSize: 22, fontWeight: '800', color: '#fff', marginBottom: 6 },
   welcomeDescription: { fontSize: 13, lineHeight: 18, color: '#9a9a9a' },
   progressBlock: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 8 },
@@ -190,6 +190,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 16,
+    paddingBottom: 10,
   },
   card: { width: CARD_WIDTH, marginBottom: GRID_GAP },
   cardImageWrap: { position: 'relative' },

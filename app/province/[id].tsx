@@ -8,18 +8,22 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 
 import { getProvinceById } from '../../data/provinces';
-import { useProvinceData } from '../../lib/ProvinceDataContext';
+import { ProvincePhoto, useProvinceData } from '../../lib/ProvinceDataContext';
 import { pickFromLibrary, takePhoto } from '../../lib/photoPicker';
+
+const ACCENT = '#22c55e';
 
 export default function ProvinceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const province = getProvinceById(id);
-  const { isVisited, getPhotos, toggleVisited, addPhoto, removePhoto } = useProvinceData();
+  const { isVisited, getPhotos, toggleVisited, addPhoto, removePhoto, setPhotoCaption } =
+    useProvinceData();
   const [busy, setBusy] = useState(false);
 
   if (!province) {
@@ -92,24 +96,50 @@ export default function ProvinceScreen() {
 
       <FlatList
         data={photos}
-        keyExtractor={(uri) => uri}
-        numColumns={3}
-        contentContainerStyle={styles.grid}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No photos yet. Add one above!</Text>
-        }
+        keyExtractor={(item) => item.uri}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={<Text style={styles.emptyText}>No photos yet. Add one above!</Text>}
         renderItem={({ item }) => (
-          <Pressable style={styles.photoCell} onLongPress={() => handleRemove(item)}>
-            <Image source={{ uri: item }} style={styles.photo} />
-          </Pressable>
+          <PhotoCard
+            photo={item}
+            onRemove={() => handleRemove(item.uri)}
+            onCaptionChange={(caption) => setPhotoCaption(province!.id, item.uri, caption)}
+          />
         )}
       />
     </View>
   );
 }
 
-const CELL_SIZE = '31%';
-const ACCENT = '#22c55e';
+function PhotoCard({
+  photo,
+  onRemove,
+  onCaptionChange,
+}: {
+  photo: ProvincePhoto;
+  onRemove: () => void;
+  onCaptionChange: (caption: string) => void;
+}) {
+  const [draft, setDraft] = useState(photo.caption);
+
+  return (
+    <View style={styles.photoCard}>
+      <Pressable onLongPress={onRemove}>
+        <Image source={{ uri: photo.uri }} style={styles.photo} />
+      </Pressable>
+      <TextInput
+        style={styles.captionInput}
+        placeholder="Add a description..."
+        placeholderTextColor="#666"
+        value={draft}
+        onChangeText={setDraft}
+        onBlur={() => onCaptionChange(draft)}
+        multiline
+      />
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#000' },
@@ -136,16 +166,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionButtonText: { fontSize: 14, fontWeight: '600', color: '#fff' },
-  grid: { padding: 16, gap: 8 },
-  photoCell: {
-    width: CELL_SIZE,
-    aspectRatio: 1,
-    marginRight: '2%',
-    marginBottom: 8,
-    borderRadius: 10,
+  list: { padding: 16, gap: 16 },
+  photoCard: {
+    borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#1c1c1e',
+    marginBottom: 16,
   },
-  photo: { width: '100%', height: '100%' },
+  photo: { width: '100%', aspectRatio: 4 / 3, backgroundColor: '#1c1c1e' },
+  captionInput: {
+    color: '#fff',
+    fontSize: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 40,
+  },
   emptyText: { textAlign: 'center', color: '#777', marginTop: 24, fontSize: 14 },
 });

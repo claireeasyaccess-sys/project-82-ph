@@ -3,11 +3,16 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 
 import { deletePhotoFile, savePhotoForProvince } from './photoStorage';
 
-const STORAGE_KEY = 'project-82-ph:province-data:v2';
+const STORAGE_KEY = 'project-82-ph:province-data:v3';
+
+export type ProvincePhoto = {
+  uri: string;
+  caption: string;
+};
 
 export type ProvinceEntry = {
   visited: boolean;
-  photos: string[];
+  photos: ProvincePhoto[];
 };
 
 type DataMap = Record<string, ProvinceEntry>;
@@ -16,10 +21,11 @@ type ProvinceDataContextValue = {
   loaded: boolean;
   data: DataMap;
   isVisited: (id: string) => boolean;
-  getPhotos: (id: string) => string[];
+  getPhotos: (id: string) => ProvincePhoto[];
   toggleVisited: (id: string) => void;
   addPhoto: (id: string, sourceUri: string) => Promise<void>;
   removePhoto: (id: string, uri: string) => Promise<void>;
+  setPhotoCaption: (id: string, uri: string, caption: string) => void;
   visitedCount: number;
 };
 
@@ -69,7 +75,7 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
         const entry = prev[id] ?? emptyEntry();
         return {
           ...prev,
-          [id]: { visited: true, photos: [...entry.photos, savedUri] },
+          [id]: { visited: true, photos: [...entry.photos, { uri: savedUri, caption: '' }] },
         };
       });
     };
@@ -79,13 +85,37 @@ export function ProvinceDataProvider({ children }: { children: React.ReactNode }
       setData((prev) => {
         const entry = prev[id];
         if (!entry) return prev;
-        return { ...prev, [id]: { ...entry, photos: entry.photos.filter((p) => p !== uri) } };
+        return { ...prev, [id]: { ...entry, photos: entry.photos.filter((p) => p.uri !== uri) } };
+      });
+    };
+
+    const setPhotoCaption = (id: string, uri: string, caption: string) => {
+      setData((prev) => {
+        const entry = prev[id];
+        if (!entry) return prev;
+        return {
+          ...prev,
+          [id]: {
+            ...entry,
+            photos: entry.photos.map((p) => (p.uri === uri ? { ...p, caption } : p)),
+          },
+        };
       });
     };
 
     const visitedCount = Object.values(data).filter((e) => e.visited).length;
 
-    return { loaded, data, isVisited, getPhotos, toggleVisited, addPhoto, removePhoto, visitedCount };
+    return {
+      loaded,
+      data,
+      isVisited,
+      getPhotos,
+      toggleVisited,
+      addPhoto,
+      removePhoto,
+      setPhotoCaption,
+      visitedCount,
+    };
   }, [data, loaded]);
 
   return <ProvinceDataContext.Provider value={value}>{children}</ProvinceDataContext.Provider>;
